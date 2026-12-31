@@ -28,7 +28,7 @@ Asterwake companions makes the packages of
 | FR16 | A tap on the map picks the marker under it, or puts a pin there. |
 | FR17 | Each game has its own releases. The version follows the last release by one step, starting at 1.0.0. |
 | FR18 | A release is published only after the owner approves it, with a checksum and a build attestation, and is never overwritten. |
-| FR19 | The package carries the licences of its code. |
+| FR19 | The package carries the licences of its code: this repository's, Banana Native's and zstd's. |
 | FR20 | In Mario Kart World, the board shows the course map with the racers, the position, the lap times and the gaps. |
 | FR21 | In Mario Kart World, the board shows the coins, the held and reserve items and the incoming item warning. |
 
@@ -36,8 +36,8 @@ Asterwake companions makes the packages of
 
 | ID | Requirement |
 |---|---|
-| NFR1 | The original companions are a submodule, the Banana Native files are copies, and neither is edited; a fix that cannot be made from outside goes to the staged copy (`tools/fixes.py`). |
-| NFR2 | Everything Asterwake needs is shared code (`compat/`, `font/`, `tools/`). A game folder holds only a wrapper and its settings. |
+| NFR1 | The original companions are a submodule, the Banana Native files are copies, and neither is edited; a fix that cannot be made from outside goes to the staged copy (a game's `fixes.py`). |
+| NFR2 | What every game needs is shared code (`compat/`, `font/`, `tools/`). A game folder holds its settings, translations and what that game alone needs; the build writes its wrapper and reads from the upstream layout what it says. |
 | NFR3 | The layouts stay usable by Banana Native: a placed text has the same position in both hosts, and each button runs its own action. |
 | NFR4 | No game data, key or font is stored in the repository or in a package. |
 | NFR5 | A build never overwrites an existing archive. |

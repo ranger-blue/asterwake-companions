@@ -24,16 +24,19 @@ companion package…**. A new build needs a new version, given with `--version`;
 
 ## On the computer
 
+Every folder in `games/` is run by `tests/smoke_test.c` with no code of its own: the module starts and the
+layout's texts are on screen in each language. It cannot see what the reader publishes, which needs the game's
+state; the game's own test covers that.
+
 `tests/test_module.py` compiles a game's staged module with the computer's C compiler and runs it, with no game
 file and no device. For a new game:
 
 1. Write `tests/<game>_test.c`, with [the Bananza one](../tests/module_test.c) as the model. It includes the
-   staged reader by its upstream file name, stubs `ZSTD_decompress` and passes a `duo_host` whose callbacks
-   record what is published.
+   staged reader by its upstream file name and [the fake host](../tests/fake_host.h), and gives a `duo_host` with
+   the game's state.
 2. Fill the reader's own state with made-up data instead of game files and memory. A host test shipped with the
    upstream package shows which fields matter.
-3. Clear what was recorded before every frame, as Asterwake does, call `sample` then `tick`, and call `tick`
-   alone for a hidden screen.
+3. Run frames with `visible()` and `hidden()`, which clear and call as Asterwake does.
 4. Check that every button's action changes what it should, that values stay between the reader's publications
    and that the texts are in the language of `DM_LANG`.
 5. Add the game to `tests/test_module.py`, which calls `staged.compile_test(folder, "<title ID>", source)`.

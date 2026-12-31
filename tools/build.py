@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
@@ -14,6 +15,7 @@ import fixes
 import layout
 import load_plan
 import translations
+import wrapper
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
@@ -26,28 +28,47 @@ def stage(title, build=BUILD):
     shutil.copytree(ROOT / "upstream/companions", work, ignore=shutil.ignore_patterns(".git"))
     (build / "BananaNative").symlink_to(ROOT / "third_party/banana-native")
     package = work / "packages" / title
-    fixes.apply(package, title)
-    profile = (package / "companion.py").read_text()
-    reader = next(line.split('"')[1] for line in profile.splitlines() if line.startswith("SOURCE"))
+    game = ROOT / "games" / title
+    fixes.apply(package, game)
+    for header in game.glob("*.h"):
+        shutil.copy(header, package)
+    reader = reader_name(package)
     (package / reader).rename(package / "upstream_reader.c")
-    shutil.copy(ROOT / "games" / title / "reader.c", package / reader)
+    settings = json.loads((game / "game.json").read_text())
+    (package / reader).write_text(wrapper.source(settings))
     for folder in ("compat", "font", "third_party"):
         for header in (ROOT / folder).glob("*.h"):
             shutil.copy(header, package)
     return work
 
 
-def write_tables(package, game, languages):
-    """The headers the module includes, made from the game's settings."""
-    header = translations.table(languages, game["languages"])
-    (package / "i18n_table.h").write_text(header, encoding="utf-8")
-    (package / "actions_table.h").write_text(actions.table(game["show_page"], game.get("tap_map", "")))
+def reader_name(package):
+    """The file name of a package's reader, as its profile names it."""
+    profile = (package / "companion.py").read_text()
+    return next(line.split('"')[1] for line in profile.splitlines() if line.startswith("SOURCE"))
+
+
+def upstream_layout(package):
+    """The layout of a staged package, as its profile builds it."""
+    scripts = str(package.parents[1] / "scripts")
+    sys.path.insert(0, scripts)
+    try:
+        return runpy.run_path(str(package / "companion.py"))["panel"]()
+    finally:
+        sys.path.remove(scripts)
+
+
+def write_tables(package, languages):
+    """The headers the module includes, made from the translations and the upstream layout."""
+    (package / "i18n_table.h").write_text(translations.table(languages), encoding="utf-8")
+    layout = upstream_layout(package)
+    (package / "actions_table.h").write_text(actions.table(actions.show_page(layout), actions.tap_map(layout)))
 
 
 def adapt(manifest, game, languages):
     """The upstream manifest as Asterwake gets it."""
     value = translations.bind(layout.apply(manifest), languages)
-    value = drawing.apply(actions.apply(value, game["show_page"], game.get("tap_map", "")))
+    value = drawing.apply(actions.apply(value))
     value.update(font=game["font"], font_atlas="module:font-atlas")
     return value
 
@@ -70,6 +91,7 @@ def rewrite(source, target, game, languages, plan=None):
         if plan:
             new.writestr("dualscreen/" + load_plan.NAME, json.dumps(plan))
         new.write(ROOT / "LICENSE", "LICENSE.txt")
+        new.write(ROOT / "third_party/banana-native/LICENSE", "LICENSE-banana-native.txt")
 
 
 def main():
@@ -85,7 +107,7 @@ def main():
         sys.exit(f"Already built: {out}. Raise the version in game.json.")
     languages = translations.load(ROOT / "games" / args.title)
     work = stage(args.title)
-    write_tables(work / "packages" / args.title, game, languages)
+    write_tables(work / "packages" / args.title, languages)
     plain = BUILD / "upstream.dsmod.zip"
     subprocess.run([sys.executable, "-B", work / "scripts/make_companion.py", args.title,
                     "--ndk", args.ndk, "--out", plain], check=True)

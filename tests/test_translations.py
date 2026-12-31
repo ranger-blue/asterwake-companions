@@ -1,4 +1,3 @@
-import json
 import re
 import shutil
 import subprocess
@@ -61,7 +60,6 @@ class TranslationTest(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("cc"), "needs a C compiler")
     def test_the_module_translates(self):
-        messages = json.loads((self.game / "game.json").read_text())["languages"]
         cases = {
             "Surface view": "Vista da superfície",
             "SL 10   Surface view": "Subcamada 10   Vista da superfície",
@@ -74,7 +72,7 @@ class TranslationTest(unittest.TestCase):
             "module:land-3": "module:land-3",
         }
         with tempfile.TemporaryDirectory() as tmp:
-            (Path(tmp) / "i18n_table.h").write_text(translations.table(self.languages, messages), encoding="utf-8")
+            (Path(tmp) / "i18n_table.h").write_text(translations.table(self.languages), encoding="utf-8")
             program = Path(tmp) / "translate"
             subprocess.run(["cc", "-Wall", "-Werror", "-Wno-unused-function", "-I", tmp, "-I", ROOT / "compat",
                             "-I", ROOT / "third_party/banana-native/dm/host/android", ROOT / "tests/i18n_test.c",

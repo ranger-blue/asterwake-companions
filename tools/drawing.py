@@ -1,5 +1,6 @@
 """Writes the layout the way Asterwake draws it, where that differs from Banana Native."""
 from layout import TEXT_KEYS
+from walk import widgets
 
 CLEAR = "#00000000"
 
@@ -19,12 +20,6 @@ def fill_boxes(manifest):
         if widget.get("type") == "label" and "bg" in widget and not any(widget.get(k) for k in TEXT_KEYS):
             # A rect frames itself in its "color"
             widget.update(type="rect", color=CLEAR)
-
-
-def widgets(manifest):
-    for layout in [manifest, *manifest.get("layouts", [])]:
-        for page in layout.get("pages", []):
-            yield from page["widgets"]
 
 
 def shape_rects(manifest):

@@ -12,11 +12,20 @@ KART = "0400C3F00006E000"
 
 @unittest.skipUnless(shutil.which("cc"), "needs a C compiler")
 class ModuleTest(unittest.TestCase):
-    def run_test(self, source, title=BANANZA, stubs=None, **env):
+    def run_test(self, source, title=BANANZA, stubs=None, defines=(), **env):
         with tempfile.TemporaryDirectory() as folder:
-            program = staged.compile_test(folder, title, source, stubs)
+            program = staged.compile_test(folder, title, source, stubs, defines)
             done = subprocess.run([program], env=dict(os.environ, **env), capture_output=True, text=True)
             self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_every_game_keeps_its_texts_on_screen(self):
+        for path in sorted(staged.ROOT.glob("games/*/game.json")):
+            title = path.parent.name
+            reader = staged.build.reader_name(staged.ROOT / "upstream/companions/packages" / title)
+            for language in sorted((path.parent / "lang").glob("*.tsv")):
+                with self.subTest(title=title, language=language.stem):
+                    self.run_test("smoke_test.c", title=title, stubs={"common/astc.h": "astc_stub.h"},
+                                  defines=(f'READER="{reader}"',), DM_LANG=language.stem)
 
     def test_the_whole_module_in_a_host_like_asterwake(self):
         self.run_test("module_test.c", DM_LANG="pt-BR")

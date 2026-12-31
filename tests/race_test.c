@@ -1,5 +1,4 @@
-/* Runs the whole Mario Kart World module on this computer, with a host that behaves like Asterwake: every
-   value is cleared before a frame, sample runs before tick, and tick runs alone while the screen is hidden.
+/* Runs the whole Mario Kart World module on this computer, in the host of fake_host.h.
    The race is made up in a small guest memory; no game file is read. */
 #include <assert.h>
 #include <math.h>
@@ -12,35 +11,10 @@
 /* The reader keeps its pictures and its actions to Android builds. The system headers above are in by now. */
 #define __ANDROID__ 1
 #include "race.c"
+#include "fake_host.h"
 
-size_t ZSTD_decompress(void *out,size_t cap,const void *src,size_t len) { return 0; }
-
-typedef struct { char key[48],value[200]; } Shown;
-static Shown screen[4096];
-static int values;
 static unsigned char heap[0x4000];
 
-static const char *shown(const char *key) {
-    for (int i=0;i<values;i++) if (!strcmp(screen[i].key,key)) return screen[i].value;
-    return "(nothing)";
-}
-static void put_string(void *ctx,const char *key,const char *value) {
-    int i=0;
-    while (i<values && strcmp(screen[i].key,key)) i++;
-    if (i==values) values++;
-    snprintf(screen[i].key,sizeof screen[i].key,"%s",key);
-    snprintf(screen[i].value,sizeof screen[i].value,"%s",value);
-}
-static void put_integer(void *ctx,const char *key,int64_t value) {
-    char text[32];
-    snprintf(text,sizeof text,"%lld",(long long)value);
-    put_string(ctx,key,text);
-}
-static void put_number(void *ctx,const char *key,double value) {
-    char text[32];
-    snprintf(text,sizeof text,"%g",value);
-    put_string(ctx,key,text);
-}
 static double get_num(void *ctx,const char *name,double fallback) { return fallback; }
 /* Asterwake has no list of drawn panes to hand out */
 static int64_t get_int(void *ctx,const char *name,int64_t fallback) { return fallback; }
@@ -53,8 +27,6 @@ static duo_bool read_guest(void *ctx,uint64_t a,void *out,size_t n) {
     memcpy(out,heap+a,n);
     return 1;
 }
-static size_t no_files(void *ctx,const char *path,uint64_t offset,void *to,size_t n) { return 0; }
-static void quiet(void *ctx,uint32_t level,const char *line) {}
 static void link_at(int offset,uint64_t value) { memcpy(heap+offset,&value,sizeof value); }
 
 /* 24 karts in order, on their second lap; yours is the last */
@@ -73,25 +45,6 @@ static void race(void) {
 
 static const duo_host host={.base=1,.read=read_guest,.start=start,.end=end,.rom=no_files,.log=quiet,
     .integer=put_integer,.number=put_number,.string=put_string,.get_num=get_num,.get_int=get_int};
-static const duo_module *module;
-static const duo_extensions *extensions;
-static void *instance;
-static unsigned frames;
-
-static void visible(void) {
-    values=0;
-    module->sample(instance,&host);
-    module->tick(instance,&host);
-    frames++;
-}
-static void hidden(void) {
-    values=0;
-    module->tick(instance,&host);
-}
-/* The reader publishes on one frame in five */
-static void next_publication(void) { do visible(); while ((frames-1)%5); }
-#define SHOWS(key,value) do { if (strcmp(shown(key),value)) { \
-    fprintf(stderr,"line %d: %s is \"%s\", not \"%s\"\n",__LINE__,key,shown(key),value); return 1; } } while (0)
 
 /* The coin counter of the game's interface, showing 17 */
 static void coin_pane(void) {
@@ -109,11 +62,7 @@ static duo_bool mail32(void *ctx,uint32_t at,uint32_t *value) { *value=++drawn; 
 static duo_bool mail64(void *ctx,uint32_t at,uint64_t *value) { *value=0x3000; return 1; }
 
 int main(void) {
-    module=eden_dsmod_get_module(1,DUO_ABI);
-    extensions=eden_dsmod_get_extensions(1,DUO_EXT);
-    assert(module && extensions && module->tick && extensions->configure);
-    instance=module->create(&host,"");
-    assert(instance);
+    launch(&host);
 
     /* Outside a race the layout's texts are there, in the game's language */
     visible();
@@ -122,7 +71,7 @@ int main(void) {
     SHOWS("aw_show_map","0");
 
     race();
-    next_publication();
+    next_publication(5);
     SHOWS("live","1");
     SHOWS("position","24");
     SHOWS("watch","LÍDER");
@@ -141,7 +90,7 @@ int main(void) {
     visible(); SHOWS("aw_show_map","1");
     visible(); SHOWS("aw_show_map","1");
     visible(); SHOWS("aw_show_map","0");
-    next_publication();
+    next_publication(5);
     SHOWS("watch","SEGUINDO");
 
     /* A driver takes the game's name, without costume, and the longest one that fits */
@@ -154,7 +103,7 @@ int main(void) {
     coin_pane();
     duo_services services={.mailbox=1,.load32=mail32,.load64=mail64};
     extensions->configure(instance,&services);
-    next_publication();
+    next_publication(5);
     SHOWS("coinVisible","1");
     SHOWS("coins","17");
 

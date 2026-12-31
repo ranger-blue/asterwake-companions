@@ -1,0 +1,227 @@
+%d  %s
+%d  Kart
+%d%%
+%d.%ds
+%s
+%s %s
+%s TOP %d
+%s \xe2\x80\xba %s
+%s%d
+%s_%02d
+%u:%02u.%u
+90s+
+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
+BNTX
+BRTI
+Baby Daisy
+Baby Luigi
+Baby Mario
+Baby Peach
+Baby Rosalina
+BabyDaisy
+BabyLuigi
+BabyMario
+BabyPeach
+BabyRosetta
+Basabasa
+Birdo
+Bowser
+Bowser Jr.
+Bull
+CamPos
+CamRot
+CamSizeX
+Cataquack
+Catherine
+Chargin’ Chuck
+Cheep Cheep
+Choropoo
+Coin Coffer
+Coin_00
+Course.msbt
+CourseGParam
+Crab
+DK
+Daisy
+Dolphin
+Donkey Kong
+Driver_
+Dry Bones
+FOLLOWING
+Gabon
+Gamane
+Goomba
+Gyml/%s/%s.game__%s.bgyml
+Gyml/CourseGParam/
+Gyml/CustomizerDriverInfoGParam/
+Gyml/PreloadCourseGParam/
+Hacchin
+Hanachan
+Heyho
+IconFoodItem_
+IconItem.
+InterStageEx
+Jugem
+Karon
+Kart %d
+King Boo
+KingTeresa
+Kinopico
+Kinopio
+Koopa
+Koopa Troopa
+KoopaJr
+Kuribo
+LEADER
+Lakitu
+Lap %d
+Layout/Coin_00.Nin_Ounce_NVN2.blarc.zs
+Layout/CommonCharaIcon_%s.Nin_Ounce_NVN2.bntx.zs
+Layout/DemoTitleLogo_00.Nin_Ounce_NVN2.blarc.zs
+Layout/IconItem_00.Nin_Ounce_NVN2.blarc.zs
+Layout/MiniMap_%s.Nin_Ounce_NVN2.bntx.zs
+Layout/NowLoading_04.Nin_Ounce_NVN2.blarc.zs
+Lifton
+LongRally_
+Luigi
+Mals/USen/MsgMain.msarc
+Mario
+MiniMapCourseGParam
+MiniMap_%s
+Monte
+Monty Mole
+N_All_00
+Nabbit
+Name_Race_%.*s_
+No matching course at the grid
+Nokonoko
+NormalCourseIdArray
+On the grid
+P_Base_0
+P_PictureIcon_00
+PackunFlower
+PaneRot
+Para-Biddybud
+Patatenten
+Pauline
+Peach
+Peepa
+Pianta
+Piranha Plant
+Poihana
+Pokey
+Poo
+Position
+Position_x
+Position_z
+Pukupuku
+REACH
+RSDB/BancWorldTransformInfo.Product.190.rstbl.byml.zs
+Race board
+Race map
+Race_
+Resource
+Rocky Wrench
+Rosalina
+Rosetta
+Rotation_y
+Rotation_z
+Route
+SAFE:
+SARC
+Sambo
+Shy Guy
+Sidestepper
+Spike
+Start
+Stingby
+Swoop
+System/GymlArchive/general_format.Product_190.sarc.zs
+T_Num_00
+Teren
+TexSize
+Toad
+Toadette
+Totten
+W_Base_0
+Waluigi
+Wario
+Wiggler
+WorldTransformParentFile
+X
+Y
+Yoshi
+You
+Z
+\xe2\x80\x93
+__ui2d_next
+abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_
+abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.
+ahead
+behind
+bestTime
+canZoom
+card
+cardFace
+cardGap
+cardKnown
+cardName
+cardTrend
+close
+coinVisible
+coins
+completed
+course
+danger
+elapsed
+f5d2aabbe31e639e38132f8d23aa5e3d
+face
+filled
+firstItem
+follow
+gap
+hasItem
+lap
+lastTime
+leader
+leading
+live
+mapX
+mapY
+mapped
+me
+mine2
+module:%s
+module:Driver_
+module:coin
+module:hud_
+module:hud_%s
+module:loading
+module:logo
+module:map_
+module:map_%s
+myFace
+myNamed
+myX
+myY
+named
+on
+pick
+position
+progress
+race position and rank
+reserve
+rivalOn
+rivalX
+rivalY
+row
+secondItem
+timed
+timg/__Combined.bntx
+title
+trailing
+warning
+watch
+x
+y
+zoom

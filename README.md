@@ -26,7 +26,8 @@ The games marked ☐ in the table below are waiting. People and agents are welco
 **Then:**
 
 1. Pick a game you own, in the version its row names.
-2. Use [the Bananza folder](games/040074A01BF12000/) as the model: `reader.c`, `game.json` and `lang/`.
+2. Use [the Bananza folder](games/040074A01BF12000/) as the model: `game.json` and `lang/`. The build writes
+   the module's wrapper from them ([Adding a game](docs/style-guide.md#adding-a-game)).
 3. Put what every game needs in `compat/`, `font/` or `tools/`, with a test in `tests/`. Keep `upstream/`
    unchanged.
 4. Run the [tests](#tests), then try every page and button on a device.
@@ -93,12 +94,13 @@ python3 tests/check_fit.py dist/<archive>.dsmod.zip <glyphs written by font_dump
 
 | Path | What it holds |
 |---|---|
-| `games/<title ID>/` | one `reader.c` that wraps the original reader, `game.json` and, when the game's code has to be patched, a [load plan](docs/host-differences.md#load-plans) |
+| `games/<title ID>/` | `game.json`, and only when the game needs them: `fixes.py` with its headers, and a [load plan](docs/host-differences.md#load-plans) |
 | `games/<title ID>/lang/` | the translations |
+| `games/<title ID>/upstream_texts.txt` | the strings of the original reader, so that a change in them is seen |
 | `compat/` | what Asterwake needs from a module written for Banana Native |
 | `font/` | the running game's own font, drawn on the device |
 | `tools/` | the build, and what it changes in the layout for Asterwake |
-| `tools/fixes.py` | the original code that can only be fixed in the staged copy; the build stops if it changed |
+| `tools/fixes.py` | applies each game's `fixes.py` to the staged copy; the build stops if the original code changed |
 | `upstream/` | the original companions |
 | `third_party/` | `stb_truetype`, and the [Banana Native files](third_party/banana-native/) the module builds against |
 | `.github/workflows/` | the checks of a pull request, and the [releases](docs/releasing.md) |
@@ -118,7 +120,8 @@ The [Banana Native files](third_party/banana-native/) are copied by hand from a 
 [Banana Native](https://git.eden-emu.dev/Wick3dPhant0m/BananaNative), with the commit they come from written
 in their README.
 
-Build and test again. The wrapper depends on the two entry points `eden_dsmod_get_module` and
+Build and test again. When a test says that a reader's strings changed, translate the new ones and run
+`python3 tools/texts.py <title ID>`. The wrapper depends on the two entry points `eden_dsmod_get_module` and
 `eden_dsmod_get_extensions`, and on the reader publishing through `integer`, `number` and `string`.
 
 ## Credits

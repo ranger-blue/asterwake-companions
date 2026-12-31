@@ -7,7 +7,7 @@ in the code of the two hosts; check it against the current code before relying o
 | Symptom in Asterwake | Cause | Where it is handled |
 |---|---|---|
 | Black screen with a few dots | The module entry `tick` and the extension `configure` are required | `compat/asterwake.h` |
-| The screen flickers | Values are cleared every frame. Each visible frame calls `sample` and then `tick`; a hidden screen calls `tick` alone. The reader publishes on one frame in eight | `compat/kept.h` |
+| The screen flickers | Values are cleared every frame. Each visible frame calls `sample` and then `tick`; a hidden screen calls `tick` alone. The reader publishes on one frame in eight | `compat/kept.h`; `tick` writes again only on a hidden screen or for a reader with a `tick` of its own |
 | Text off centre | Alignment defaults to left; `center` centres on `rect.x`; vertical centring is `text_center_h`; `text_scale` is a whole number | `tools/layout.py` |
 | A 5 px pixel font | There is no font unless the manifest sets `font` and the module offers the font extensions (`font_atlas: module:font-atlas`) | `font/gamefont.h` |
 | Accented letters vanish | The upstream `message()` in `companions/common/words.h` replaces every character above 126 with a space | `compat/words_utf8.h` |
@@ -37,23 +37,23 @@ The packages change nothing that Banana Native reads, or add what only Asterwake
 - Banana Native runs `view_reset` actions.
 - The twin of a button that resets the view waits for `aw_moved`, which stays 0 in Banana Native. Asterwake
   sets its own `view_custom:<map id>` after the module ran, so `compat/maptap.h` compares `@view_zoom`,
-  `@view_pan_x` and `@view_pan_y` of the `tap_map` and publishes `aw_moved` from them.
+  `@view_pan_x` and `@view_pan_y` of the map that takes taps and publishes `aw_moved` from them.
 
 ## Fixing upstream code
 
 In order of preference:
 
-1. Wrap an entry point: the game's `reader.c` renames `eden_dsmod_get_module` and `eden_dsmod_get_extensions`.
+1. Wrap an entry point: the `reader.c` that `tools/wrapper.py` writes renames `eden_dsmod_get_module` and `eden_dsmod_get_extensions`.
 2. Replace a header function at compile time: include the system headers first, rename the function with a
    macro while including its header, then define it (`compat/words_utf8.h`).
-3. Replace the exact upstream text in the staged copy (`tools/fixes.py`), when the function is used inside the
+3. Replace the exact upstream text in the staged copy (the game's `fixes.py`), when the function is used inside the
    header that defines it. The build stops if the text changed.
 
 ## Upstream reader: the first string of a file reads as missing
 
 `field()` (`companions/common/archive.h`) returns 0 both for a missing entry and for string index 0, and the
 Bananza reader's `prop()` tests the value. The entry that holds the file's first string is dropped, which in the
-banana lists is one banana of every layer. `compat/byml_text.h` replaces `prop()`. Look for
+banana lists is one banana of every layer. `games/040074A01BF12000/byml_text.h` replaces `prop()`. Look for
 `v?by_string(...)` on a `field()` result in the reader of a new game.
 
 ## Load plans

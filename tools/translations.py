@@ -2,7 +2,11 @@
 import json
 import re
 
+import walk
+
 TEXT_KEYS = ("label", "button")
+# For each translation, the codes the game may run in and the suffix of its message files
+MESSAGES = {"pt-BR": {"pt-BR": "USpt", "pt": "USpt"}}
 
 
 def load(game_dir):
@@ -28,8 +32,8 @@ def labels(languages):
     return found
 
 
-def table(languages, messages):
-    """i18n_table.h. messages maps a game language code to the suffix of its message files."""
+def table(languages):
+    """i18n_table.h."""
     def c(value):
         return json.dumps(value, ensure_ascii=False)
 
@@ -39,7 +43,7 @@ def table(languages, messages):
         out.append(f"static const Phrase {array}[]={{")
         out += [f"    {{{c(en)},{c(translated)}}}," for en, translated in phrases.items()]
         out.append("};")
-        for code, suffix in messages[name].items():
+        for code, suffix in MESSAGES[name].items():
             rows.append(f"    {{{c(code)},{c(suffix)},{array},sizeof {array}/sizeof *{array}}},")
     out += ["static const Language i18n_languages[]={", *rows, "};", "static const Label i18n_texts[]={"]
     out += [f"    {{{c(k)},{c(english)}}}," for k, english in sorted(labels(languages).items())]
@@ -48,14 +52,12 @@ def table(languages, messages):
 
 def bind(manifest, languages):
     """Makes the module supply every fixed text, and refuses one that a language misses."""
-    for layout in [manifest, *manifest.get("layouts", [])]:
-        for page in layout.get("pages", []):
-            for widget in page["widgets"]:
-                text = widget.get("text", "")
-                if widget.get("type") not in TEXT_KEYS or not re.search("[A-Za-z]", text):
-                    continue
-                missing = [name for name, phrases in languages.items() if text not in phrases]
-                if missing:
-                    raise ValueError(f"{text!r} has no translation in {', '.join(missing)}")
-                widget.update(text="", bind_text=key(text))
+    for widget in walk.widgets(manifest):
+        text = widget.get("text", "")
+        if widget.get("type") not in TEXT_KEYS or not re.search("[A-Za-z]", text):
+            continue
+        missing = [name for name, phrases in languages.items() if text not in phrases]
+        if missing:
+            raise ValueError(f"{text!r} has no translation in {', '.join(missing)}")
+        widget.update(text="", bind_text=key(text))
     return manifest

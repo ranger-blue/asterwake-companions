@@ -23,7 +23,7 @@ def manifest():
 
 class ActionsTest(unittest.TestCase):
     def test_a_moved_map_is_brought_home_by_a_twin_of_the_button(self):
-        result = actions.apply(manifest(), {"map": ["home"]}, "mine")
+        result = actions.apply(manifest())
         _, _, button, twin, home = result["pages"][0]["widgets"]
         self.assertEqual((button["on_tap"], button["hide_bind"]), ("center", "aw_moved"))
         self.assertEqual((twin["on_tap"], twin["need_bind"]), ("center_view", "aw_moved"))
@@ -35,36 +35,38 @@ class ActionsTest(unittest.TestCase):
         source = manifest()
         source["pages"][0]["widgets"][0] = dict(type="map", id="other", rect=[0, 0, 100, 100])
         with self.assertRaises(ValueError):
-            actions.apply(source, {"map": ["home"]})
+            actions.apply(source)
 
     def test_show_page_becomes_a_page_bind(self):
-        result = actions.apply(manifest(), {"map": ["home"]}, "mine")
+        result = actions.apply(manifest())
         self.assertEqual(result["page_binds"], [dict(point="aw_show_map", equals=1, when_equal=dict(page="map"))])
         self.assertIn('page_keys[]={"aw_show_map"}', actions.table({"map": ["home"]}))
 
-    def test_settings_that_miss_an_action_stop_the_build(self):
+    def test_the_pages_and_the_tapped_map_come_from_the_layout(self):
+        self.assertEqual((actions.show_page(manifest()), actions.tap_map(manifest())), ({"map": ["home"]}, "mine"))
+        source = manifest()
+        source["pages"][0]["widgets"].append(dict(type="map", id="other", area="other", rect=[0, 0, 1, 1],
+                                                  map_payload=True, on_tap="target"))
         with self.assertRaises(ValueError):
-            actions.apply(manifest(), {"map": []}, "mine")
+            actions.tap_map(source)
 
     def test_an_action_on_a_row_asks_for_the_row(self):
         source = manifest()
         source["pages"][0]["widgets"].append(dict(type="label", rect=[0, 0, 1, 1], text="", on_tap="row", payload=3))
         source["actions"]["row"] = dict(kind="module", action="row")
-        result = actions.apply(source, {"map": ["home"]}, "mine")
+        result = actions.apply(source)
         self.assertEqual(result["actions"]["row"]["argument"], "$payload")
         self.assertNotIn("argument", result["actions"]["center"])
 
     def test_a_tappable_map_gets_a_tap_area_only_asterwake_shows(self):
         source = manifest()
         board = dict(source["pages"][0]["widgets"][0])
-        result = actions.apply(source, {"map": ["home"]}, "mine")
+        result = actions.apply(source)
         kept, area = result["pages"][0]["widgets"][:2]
         self.assertEqual(kept, board)
         self.assertEqual((area["on_tap"], area["payload"], area["need_bind"]),
                          ("aw_target", "$tap", "@map_view_w:mine"))
         self.assertEqual(result["actions"]["aw_target"]["argument"], "$payload")
-        with self.assertRaises(ValueError):
-            actions.apply(source, {"map": ["home"]})
 
     @unittest.skipUnless(shutil.which("cc"), "needs a C compiler")
     def test_a_tap_on_the_map_becomes_the_point_of_the_map_picture(self):

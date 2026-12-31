@@ -10,12 +10,21 @@
 
 static const duo_module *aw_base;
 static const duo_extensions *aw_base_ext;
+/* Set from sample to tick: what a visible frame shows is already published */
+static int aw_published;
 
 static void *aw_create(const duo_host *h,const char *config) {
     kept_reset();
+    aw_published=0;
     pane_feed_reset();
     i18n_start(h);
     return aw_base->create(i18n_host(h),config);
+}
+/* The texts and switches that are not the reader's */
+static void aw_publish_own(const duo_host *h) {
+    i18n_labels(h);
+    pages_publish(h);
+    maptap_publish(h);
 }
 static void aw_sample(void *instance,const duo_host *h) {
     const duo_host *translating=i18n_host(h);
@@ -23,18 +32,19 @@ static void aw_sample(void *instance,const duo_host *h) {
     pages_step();
     duo_host fed=pane_feed_host(translating);
     publish_kept(instance,&fed,aw_base->sample);
-    i18n_labels(translating);
-    pages_publish(translating);
-    maptap_publish(translating);
+    aw_publish_own(translating);
+    aw_published=1;
 }
-/* Asterwake calls sample and then tick on each frame, and tick alone while the second screen is hidden */
+/* Asterwake calls sample and then tick on each frame, on the same values, and tick alone while the second
+   screen is hidden */
 static void aw_tick(void *instance,const duo_host *h) {
-    (void)instance;
     const duo_host *translating=i18n_host(h);
-    republish(translating);
-    i18n_labels(translating);
-    pages_publish(translating);
-    maptap_publish(translating);
+    if (aw_base->tick) keep_from(instance,translating,aw_base->tick);
+    if (!aw_published || aw_base->tick) {
+        republish(translating);
+        aw_publish_own(translating);
+    }
+    aw_published=0;
 }
 static void aw_configure(void *instance,const duo_services *services) {
     pane_feed_configure(services);
