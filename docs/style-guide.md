@@ -87,7 +87,8 @@ with the upstream's own UTF-8 reader, without changing any upstream file.
 4. Check that the upstream reader has the entry points `eden_dsmod_get_module` and
    `eden_dsmod_get_extensions` and publishes through `integer`, `number` and `string`. Anything published
    another way is not kept between frames.
-5. Build and run the [tests](../README.md#tests), including `check_fit.py` with the game's own font.
+5. Write the game's [test on the computer](testing.md#on-the-computer), then build and run the
+   [tests](../README.md#tests), including `check_fit.py` with the game's own font.
 6. On the device, import the package, open every page and take a screenshot of each. Compare with the
    upstream screenshots: no flicker, texts inside their boxes, buttons of one size.
 7. Give each test build its own number: `tools/build.py <title ID> --ndk <dir> --version 1.0.1`.
