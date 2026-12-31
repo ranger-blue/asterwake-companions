@@ -79,11 +79,12 @@ static void i18n_string(void *ctx,const char *key,const char *value) {
 }
 /* The reader names the English messages. The game's own language is tried first. */
 static size_t i18n_rom(void *ctx,const char *path,uint64_t offset,void *dst,size_t n) {
-    const char *english=strstr(path,"Mals/USen.");
+    /* One archive per language, "Mals/USen.*", or one folder, "Mals/USen/" */
+    const char *english=strstr(path,"Mals/USen");
     if (i18n_language && english) {
         char local[256];
-        snprintf(local,sizeof local,"%.*sMals/%s.%s",(int)(english-path),path,i18n_language->messages,
-                 english+strlen("Mals/USen."));
+        snprintf(local,sizeof local,"%.*sMals/%s%s",(int)(english-path),path,i18n_language->messages,
+                 english+strlen("Mals/USen"));
         size_t got=i18n_real.rom(ctx,local,offset,dst,n);
         if (got) return got;
     }

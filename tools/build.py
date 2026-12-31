@@ -12,6 +12,7 @@ import actions
 import drawing
 import fixes
 import layout
+import load_plan
 import translations
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,7 @@ def stage(title, build=BUILD):
     shutil.copytree(ROOT / "upstream/companions", work, ignore=shutil.ignore_patterns(".git"))
     (build / "BananaNative").symlink_to(ROOT / "third_party/banana-native")
     package = work / "packages" / title
+    fixes.apply(package, title)
     profile = (package / "companion.py").read_text()
     reader = next(line.split('"')[1] for line in profile.splitlines() if line.startswith("SOURCE"))
     (package / reader).rename(package / "upstream_reader.c")
@@ -32,7 +34,6 @@ def stage(title, build=BUILD):
     for folder in ("compat", "font", "third_party"):
         for header in (ROOT / folder).glob("*.h"):
             shutil.copy(header, package)
-    fixes.apply(package, title)
     return work
 
 
@@ -51,7 +52,7 @@ def adapt(manifest, game, languages):
     return value
 
 
-def rewrite(source, target, game, languages):
+def rewrite(source, target, game, languages, plan=None):
     """The upstream archive with our version, the game's font and the texts placed and bound."""
     with zipfile.ZipFile(source) as old, zipfile.ZipFile(target, "x", zipfile.ZIP_DEFLATED) as new:
         for name in old.namelist():
@@ -61,8 +62,13 @@ def rewrite(source, target, game, languages):
                 value["version"] = game["version"]
                 if name.endswith("manifest.json"):
                     value = adapt(value, game, languages)
+                    if plan:
+                        value["load_plan"] = load_plan.NAME
+                        value["min_runtime"] = max(load_plan.MIN_RUNTIME, value.get("min_runtime", 0))
                 data = json.dumps(value)
             new.writestr(name, data)
+        if plan:
+            new.writestr("dualscreen/" + load_plan.NAME, json.dumps(plan))
         new.write(ROOT / "LICENSE", "LICENSE.txt")
 
 
@@ -84,7 +90,8 @@ def main():
     subprocess.run([sys.executable, "-B", work / "scripts/make_companion.py", args.title,
                     "--ndk", args.ndk, "--out", plain], check=True)
     out.parent.mkdir(exist_ok=True)
-    rewrite(plain, out, game, languages)
+    plan = load_plan.make(ROOT / "games" / args.title, args.title, args.ndk)
+    rewrite(plain, out, game, languages, plan)
     print(out)
 
 

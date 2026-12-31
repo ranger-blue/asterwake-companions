@@ -7,18 +7,22 @@ import unittest
 import staged
 
 BANANZA = "040074A01BF12000"
+KART = "0400C3F00006E000"
 
 
 @unittest.skipUnless(shutil.which("cc"), "needs a C compiler")
 class ModuleTest(unittest.TestCase):
-    def run_test(self, source, **env):
+    def run_test(self, source, title=BANANZA, stubs=None, **env):
         with tempfile.TemporaryDirectory() as folder:
-            program = staged.compile_test(folder, BANANZA, source)
+            program = staged.compile_test(folder, title, source, stubs)
             done = subprocess.run([program], env=dict(os.environ, **env), capture_output=True, text=True)
             self.assertEqual(done.returncode, 0, done.stderr)
 
     def test_the_whole_module_in_a_host_like_asterwake(self):
         self.run_test("module_test.c", DM_LANG="pt-BR")
+
+    def test_a_race_in_a_host_like_asterwake(self):
+        self.run_test("race_test.c", title=KART, stubs={"common/astc.h": "astc_stub.h"}, DM_LANG="pt-BR")
 
     def test_names_with_accents_and_the_first_string_of_a_file(self):
         self.run_test("files_test.c")

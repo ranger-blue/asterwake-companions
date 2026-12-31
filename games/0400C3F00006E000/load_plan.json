@@ -1,0 +1,11 @@
+{
+  "build_id": "F5D2AABBE31E639E38132F8D23AA5E3D00000000000000000000000000000000",
+  "layout": {
+    "segments": [{"location": 0, "size": 45960816}, {"location": 45961216, "size": 9143292},
+                 {"location": 55173120, "size": 3127848}],
+    "bss_size": 550360
+  },
+  "site": 25383192,
+  "expected": "28db00b9",
+  "mailbox_size": 36864
+}

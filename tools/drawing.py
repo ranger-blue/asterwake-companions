@@ -27,7 +27,18 @@ def widgets(manifest):
             yield from page["widgets"]
 
 
+def shape_rects(manifest):
+    """Asterwake frames a rect in its "color", white when it has none, and rounds a button but not a rect."""
+    for widget in widgets(manifest):
+        if widget.get("type") != "rect":
+            continue
+        widget.setdefault("color", CLEAR)
+        if widget.get("pill"):
+            widget.update(type="button", text="", border=0)
+
+
 def apply(manifest):
     bind_terrain(manifest)
     fill_boxes(manifest)
+    shape_rects(manifest)
     return manifest

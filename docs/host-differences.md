@@ -17,6 +17,9 @@ in the code of the two hosts; check it against the current code before relying o
 | A tap on the map does nothing | `map_payload` is not read | `tools/actions.py`, `compat/maptap.h` |
 | The map has no terrain (log: `map geometry '' missing`) | `image_bind` is read from the map widget, not from the map area | `tools/drawing.py` |
 | No box behind a status, no row background | The `bg` of a label with no text is not painted; a `rect` is | `tools/drawing.py` |
+| White border around every box | A `rect` with no `color` is framed in white | `tools/drawing.py` |
+| Square where a circle or a capsule was | `pill` rounds a button or a label's own box, not a `rect` | `tools/drawing.py` makes it a `button` |
+| No coins, held items or incoming warning (Mario Kart World) | There is no list of the panes the game draws (`__ui2d_next`) | [A load plan](#load-plans) and `compat/pane_feed.h` |
 | Black side bars | The `layouts` of other screen shapes are ignored | Not handled |
 
 Both hosts read colours as `#AARRGGBB`, draw the map with +y up and run one action per tap.
@@ -51,3 +54,17 @@ In order of preference:
 Bananza reader's `prop()` tests the value. The entry that holds the file's first string is dropped, which in the
 banana lists is one banana of every layer. `compat/byml_text.h` replaces `prop()`. Look for
 `v?by_string(...)` on a `field()` result in the reader of a new game.
+
+## Load plans
+
+A package can carry a patch of the running game's code, which Asterwake applies when the game starts. A game
+asks for one with `load_plan.json` (the build it is for, the instruction it replaces and the size of the
+mailbox) and `pane_feed.s` (the code) in its folder; `tools/load_plan.py` puts both together.
+
+- The patch holds for one build of the game. On any other one Asterwake leaves the game untouched, and what
+  depends on the patch stays hidden.
+- The package's code may hold no system instruction or supervisor call: `dmb` is refused, `stlr` is not. The
+  build stops on one.
+- Asterwake refuses a patch of an instruction its own widescreen code already changed, so the patch goes next
+  to it.
+- The code writes to the mailbox, memory that the game and the module both reach, and branches back.

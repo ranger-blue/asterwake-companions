@@ -2,7 +2,8 @@
 /* Draws the running game's own font for Asterwake. The package names the game's font archive as its
    "font"; the host hands those bytes to the module, which answers with glyph metrics and an atlas.
    Nothing of the font is stored in the package.
-   Needs GAMEFONT_MEMBER (the font inside the archive) and ZSTD_decompress. */
+   Needs ZSTD_decompress, and GAMEFONT_MEMBER when the game packs its fonts in an archive: the font
+   inside it. Without it the file the package names is the font itself. */
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -12,7 +13,7 @@
 
 /* The host draws a text of scale s on a line of 5*s units, and Banana Native draws it with an em of 9*s.
    The glyphs are made at 72 px, so the line height that gives the same size is 72*5/9. */
-enum { GF_WIDTH = 80, GF_EM = 72, GF_LINE = 40, GF_FIRST = 0x20, GF_LAST = 0x2026, GF_ATLAS = 1024, GF_PAD = 2 };
+enum { GF_WIDTH = 80, GF_EM = 72, GF_LINE = 40, GF_FIRST = 0x20, GF_LAST = 0x203a, GF_ATLAS = 1024, GF_PAD = 2 };
 #define GF_HASH UINT64_C(0x2f8a1c6d94b7e053)
 
 typedef struct { uint16_t x,y,w,h; int16_t bearing_x,bearing_y; uint16_t advance; } gf_glyph;
@@ -26,9 +27,10 @@ typedef struct {
 static gf_glyph gf_glyphs[GF_LAST-GF_FIRST+1];
 static uint8_t *gf_pixels;
 
+static uint32_t gf_be32(const uint8_t *p) { return (uint32_t)p[0]<<24|p[1]<<16|p[2]<<8|p[3]; }
+#ifdef GAMEFONT_MEMBER
 static uint32_t gf_le32(const uint8_t *p) { return p[0]|p[1]<<8|p[2]<<16|(uint32_t)p[3]<<24; }
 static uint16_t gf_le16(const uint8_t *p) { return (uint16_t)(p[0]|p[1]<<8); }
-static uint32_t gf_be32(const uint8_t *p) { return (uint32_t)p[0]<<24|p[1]<<16|p[2]<<8|p[3]; }
 
 /* A member of a little-endian SARC */
 static const uint8_t *gf_member(const uint8_t *a,size_t n,const char *want,size_t *len) {
@@ -47,6 +49,7 @@ static const uint8_t *gf_member(const uint8_t *a,size_t n,const char *want,size_
     }
     return NULL;
 }
+#endif
 /* The game stores its outline fonts XORed word by word after an 8-byte header. The key follows from
    the first word of every OpenType font with CFF outlines, "OTTO", so none is stored here. */
 static uint8_t *gf_open(const uint8_t *src,size_t n,size_t *len) {
@@ -63,7 +66,7 @@ static uint8_t *gf_open(const uint8_t *src,size_t n,size_t *len) {
     return font;
 }
 static bool gf_wanted(int c) {
-    static const int extra[]={0x2013,0x2014,0x2018,0x2019,0x201c,0x201d,0x2022,0x2026};
+    static const int extra[]={0x2013,0x2014,0x2018,0x2019,0x201c,0x201d,0x2022,0x2026,0x203a};
     if ((c>=0x20 && c<0x7f) || (c>=0xa0 && c<=0xff)) return true;
     for (size_t i=0;i<sizeof extra/sizeof *extra;i++) if (extra[i]==c) return true;
     return false;
@@ -110,7 +113,12 @@ static duo_bool gamefont_decode(void *instance,const uint8_t *bytes,size_t size,
     uint8_t *archive=malloc(ARCHIVE);
     if (!archive) return 0;
     size_t n=ZSTD_decompress(archive,ARCHIVE,bytes,size), len=0, font_len=0;
+#ifdef GAMEFONT_MEMBER
     const uint8_t *member=n<=ARCHIVE?gf_member(archive,n,GAMEFONT_MEMBER,&len):NULL;
+#else
+    const uint8_t *member=n<=ARCHIVE?archive:NULL;
+    len=n;
+#endif
     uint8_t *font=member?gf_open(member,len,&font_len):NULL;
     bool ok=font && gf_build(font);
     free(font);
