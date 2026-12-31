@@ -18,10 +18,27 @@ companion package…**. A new build needs a new version, given with `--version`;
 
 - Find the behaviour in the code of both hosts before changing anything: a symptom can have another cause than
   it suggests.
-- Test what runs, not only what the build writes. A module can be loaded on the computer with every host
-  callback stubbed, to call `create`, `sample`, `tick` and `action` and print what it publishes.
+- Test what runs, not only what the build writes: see [On the computer](#on-the-computer).
 - `tests/check_fit.py` measures the buttons only. A longer translation of any other text shrinks on screen, so
   look at it on the device.
+
+## On the computer
+
+`tests/test_module.py` compiles a game's staged module with the computer's C compiler and runs it, with no game
+file and no device. For a new game:
+
+1. Write `tests/<game>_test.c`, with [the Bananza one](../tests/module_test.c) as the model. It includes the
+   staged reader by its upstream file name, stubs `ZSTD_decompress` and passes a `duo_host` whose callbacks
+   record what is published.
+2. Fill the reader's own state with made-up data instead of game files and memory. A host test shipped with the
+   upstream package shows which fields matter.
+3. Clear what was recorded before every frame, as Asterwake does, call `sample` then `tick`, and call `tick`
+   alone for a hidden screen.
+4. Check that every button's action changes what it should, that values stay between the reader's publications
+   and that the texts are in the language of `DM_LANG`.
+5. Add the game to `tests/test_module.py`, which calls `staged.compile_test(folder, "<title ID>", source)`.
+
+Linux links the maths library only when asked (`-lm`), which `tests/staged.py` does.
 
 ## What the Bananza card shows
 
