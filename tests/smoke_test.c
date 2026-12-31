@@ -1,5 +1,5 @@
 /* What holds for every game, with no game file and nothing made up: the module starts, the layout's texts
-   are on screen in the game's language on every frame, also with the screen hidden, and no page switch is
+   are on screen in the game's language (when it has a translation: TRANSLATED) on every frame, also with the screen hidden, and no page switch is
    raised. What a reader publishes needs the game's state, so it is each game's own test that covers it.
    READER is the name of the staged reader. */
 #include <math.h>
@@ -11,7 +11,10 @@
 #include "duo_abi.h"
 /* A reader keeps its pictures and its actions to Android builds. The system headers above are in by now. */
 #define __ANDROID__ 1
+/* The name the fake host gives a frame, which a reader may also use */
+#define visible reader_visible
 #include READER
+#undef visible
 #include "fake_host.h"
 
 static uint64_t nowhere(void *ctx) { return 0; }
@@ -32,7 +35,11 @@ static int labels_are_there(void) {
 }
 int main(void) {
     launch(&host);
+#ifdef TRANSLATED
     assert(i18n_language);
+#else
+    assert(!i18n_language);
+#endif
     for (int i=0;i<16;i++) {
         visible();
         if (labels_are_there()) return 1;

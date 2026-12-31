@@ -1,0 +1,163 @@
+%.*s
+%.79s
+%d
+%d / %d
+%d blueprint%s still need %d in total
+%d blueprints
+%d of %d
+%d of %d built
+%d ready to build
+%d%% there
+%s
+%s%d
+%s/%s
+%u
+%u / %u
+%u shards
+%u skill points
+663c2e087a083f05307f229dfc4042d5
+All open raids cleared
+All raids
+Any level
+AvailableFeature
+Built
+CampShip
+CampShip/CampLv2
+CampShip/CampLv3
+CampShipLv
+Cleared
+CoinNum
+CommonMsg/Collection/CollectionEnemy.msbt
+DropMaterial
+Elem
+EnemyIcons
+EnemyMaterial
+FeatureReleaseNeedResource
+Find it: %s
+Gadget
+Glossary/CampShipFeatureName.msbt
+Glossary/DungeonName.msbt
+Glossary/EnemyName.msbt
+Glossary/GadgetName.msbt
+Glossary/ItemName_EnemyMaterial.msbt
+Gyml/Singleton/spl__CampSeqParam.spl__CampSeqParam.bgyml
+Gyml/Singleton/spl__GadgetCreateParam.spl__GadgetCreateParam.bgyml
+Hideout ship
+Invalid
+Last visited
+Layout/WdmMapPointStage_00.Nin_Ounce_NVN2.blarc.zs
+Level %u
+Lv
+Lv. %u
+Mals/USen.Product.110.sarc.zs
+NeedResource
+NetTape_01
+No blueprint needs more
+No open raid lists it
+No progress yet
+No tactics on file for this enemy.
+Normal
+Not open yet
+Nothing ready yet
+Num
+Open
+Open raids
+Pack/SingletonParam.pack.zs
+RSDB/CoopEnemyInfo.Product.110.rstbl.byml.zs
+RSDB/HuntDungeonInfo.Product.110.rstbl.byml.zs
+Raid data unavailable
+Raid report
+Raise the ship first
+Rare
+Rarity
+Ready to build
+Shards
+Ship %u
+Ship facility
+Ship level
+Ship level %u
+ShipLvData
+Still collecting
+Suggested raid
+Tap for more
+The game lists no enemies for this raid.
+Try next: %s
+Type
+UI/Tex/%s.bntx.zs
+UI/Tex/Dungeon/%s_crop.bntx.zs
+You have %u
+\xe2\x80\x93
+_Defeat_00
+__RowId
+abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_
+art
+banner
+cleared
+danger
+drop
+dropart
+drophave
+dropname
+earlier
+enemy
+find
+foe
+foeart
+foename
+foeon
+goal
+guide
+hunt
+item
+itemart
+itemfind
+itemfrom
+itemhave
+itemname
+itemnone
+itemon
+itemuse
+later
+level
+live
+module:%s
+module:Enemy/%s
+module:EnemyMaterial/%s
+module:ink
+module:raid_
+module:raid_%s
+module:tape
+moretip
+need
+needart
+needcount
+needfrom
+needname
+needok
+needpic
+next
+ph
+plan
+planart
+plandone
+plankind
+planname
+planon
+planpic
+planready
+planstate
+prev
+ready
+s
+shopdone
+shoppage
+shopsum
+stat0
+stat1
+stat2
+stat3
+status
+tip
+title
+total
+where

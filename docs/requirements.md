@@ -31,6 +31,7 @@ Asterwake companions makes the packages of
 | FR19 | The package carries the licences of its code: this repository's, Banana Native's and zstd's. |
 | FR20 | In Mario Kart World, the board shows the course map with the racers, the position, the lap times and the gaps. |
 | FR21 | In Mario Kart World, the board shows the coins, the held and reserve items and the incoming item warning. |
+| FR22 | In Splatoon Raiders, the report shows the raid with its enemies and tactics, a suggested next raid, the workshop plans and the materials owned. |
 
 ## Non-functional requirements
 
@@ -41,7 +42,7 @@ Asterwake companions makes the packages of
 | NFR3 | The layouts stay usable by Banana Native: a placed text has the same position in both hosts, and each button runs its own action. |
 | NFR4 | No game data, key or font is stored in the repository or in a package. |
 | NFR5 | A build never overwrites an existing archive. |
-| NFR6 | A build fails when a fixed text of the layout has no translation, and the tests fail when a text of the reader has none. |
+| NFR6 | For a translated game, a build fails when a fixed text of the layout has no translation, and the tests fail when a text of the reader has none. |
 
 ## Verified configuration
 
@@ -51,6 +52,7 @@ Asterwake companions makes the packages of
 | App | Asterwake 2.0.5 |
 | Game | Donkey Kong Bananza (`040074A01BF12000`), version 458752 |
 | Game | Mario Kart World (`0400C3F00006E000`), version 983040 |
+| Game | Splatoon Raiders (`0400380020056000`), version 65536 |
 
 NFR3 is a design goal: the packages have not been run in Banana Native.
 
@@ -61,6 +63,7 @@ NFR3 is a design goal: the packages have not been run in Banana Native.
 - What "Mark here" notes is lost when the game closes.
 - "After the story" is what the game's list says about a banana; it stays once the story is finished.
 - Mario Kart World's coins, items and warning need the 1.9.0 build named in its `load_plan.json`.
+- Splatoon Raiders has no Brazilian Portuguese: its companion is in English.
 - Asterwake ignores the layouts for other screen shapes, so the lower screen has black side bars.
 
 ## Threat model

@@ -3,6 +3,8 @@ import copy
 import json
 import re
 import runpy
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -57,7 +59,6 @@ class GamesTest(unittest.TestCase):
             self.assertEqual([key for key in SETTINGS if key not in game], [], title)
             release.parse(game["version"])
             self.assertRegex(game["tag"], r"^[a-z0-9]+(-[a-z0-9]+)*$", title)
-            self.assertTrue((ROOT / "games" / title / "lang").is_dir(), title)
             self.assertTrue((ROOT / "upstream/companions/packages" / title / "panel.json").is_file(), title)
         tags = [staged.game(title)["tag"] for title in TITLES]
         self.assertEqual(sorted(tags), sorted(set(tags)))
@@ -91,6 +92,33 @@ class GamesTest(unittest.TestCase):
                 for widget in new:
                     self.assertIn(widget.get("hide_bind", actions.MOVED), (actions.MOVED, *(
                         w.get("hide_bind") for w in old)), title)
+
+    def test_a_game_without_a_translation_keeps_the_texts_of_its_layout(self):
+        untranslated = [title for title in TITLES if not translations.load(ROOT / "games" / title)]
+        self.assertTrue(untranslated)
+        for title in untranslated:
+            before, after = adapted(title)
+            texts_of = lambda manifest: sorted(w["text"] for widgets in pages(manifest) for w in widgets if w.get("text"))
+            self.assertEqual(texts_of(after), texts_of(before), title)
+
+    def test_only_a_translated_game_keeps_the_letters_outside_ascii(self):
+        """In English the reader reads its messages as the original does, without marks the font lacks."""
+        for title in TITLES:
+            translated = bool(translations.load(ROOT / "games" / title))
+            with tempfile.TemporaryDirectory() as folder:
+                package = build.stage(title, Path(folder) / "build") / "packages" / title
+                written = (package / build.reader_name(package)).read_text()
+            self.assertEqual('#include "words_utf8.h"' in written, translated, title)
+
+    @unittest.skipUnless(shutil.which("cc"), "needs a C compiler")
+    def test_the_font_draws_every_character_of_the_layouts(self):
+        for title in TITLES:
+            characters = {ord(c) for widgets in pages(upstream_manifest(title))
+                          for w in widgets for c in w.get("text", "") if c.strip()}
+            with tempfile.TemporaryDirectory() as folder:
+                program = staged.compile_test(folder, title, "font_test.c")
+                done = subprocess.run([program, *map(str, sorted(characters))], capture_output=True, text=True)
+                self.assertEqual(done.stdout, "", f"{title}: characters the font leaves out")
 
     def test_every_package_carries_the_licences_of_its_code(self):
         notices = {"LICENSE.txt": ROOT / "LICENSE",

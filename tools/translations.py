@@ -51,7 +51,10 @@ def table(languages):
 
 
 def bind(manifest, languages):
-    """Makes the module supply every fixed text, and refuses one that a language misses."""
+    """Makes the module supply every fixed text, and refuses one that a language misses. A game without
+    a translation keeps the texts of its layout."""
+    if not languages:
+        return manifest
     for widget in walk.widgets(manifest):
         text = widget.get("text", "")
         if widget.get("type") not in TEXT_KEYS or not re.search("[A-Za-z]", text):

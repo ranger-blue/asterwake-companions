@@ -11,7 +11,7 @@ on:
         description: Game
         type: choice
         required: true
-        options: [donkey-kong-bananza, mario-kart-world]
+        options: [donkey-kong-bananza, mario-kart-world, splatoon-raiders]
       kind:
         description: Version step (the first release of a game is always 1.0.0)
         type: choice

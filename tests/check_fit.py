@@ -24,7 +24,8 @@ def main(archive, dump):
             boxes = [w for w in page["widgets"] if "on_tap" in w]
             for text in page["widgets"]:
                 x, y, width, _ = text["rect"]
-                fixed = english.get(text.get("bind_text"))
+                # A game without a translation keeps its texts in the layout
+                fixed = english.get(text.get("bind_text")) or text.get("text")
                 if width or not fixed or "on_tap" in text:
                     continue
                 for box in boxes:

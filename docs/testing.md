@@ -25,7 +25,7 @@ companion package…**. A new build needs a new version, given with `--version`;
 ## On the computer
 
 Every folder in `games/` is run by `tests/smoke_test.c` with no code of its own: the module starts and the
-layout's texts are on screen in each language. It cannot see what the reader publishes, which needs the game's
+layout's texts are on screen in each language, or in English for a game without a translation. It cannot see what the reader publishes, which needs the game's
 state; the game's own test covers that.
 
 `tests/test_module.py` compiles a game's staged module with the computer's C compiler and runs it, with no game
