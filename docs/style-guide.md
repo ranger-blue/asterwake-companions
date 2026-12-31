@@ -5,8 +5,8 @@ The measurements come from Donkey Kong Bananza on the Ayaneo Pocket DS; check th
 
 ## Font
 
-- Use the running game's own font. The package only names the archive (`font` in `game.json`); nothing
-  of the font is copied.
+- Use the running game's own font. The package only names its file or archive (`font` in `game.json`);
+  nothing of the font is copied.
 - Glyphs are rasterized at an em of 72 px on a line of 40 units, which gives the size Banana Native
   draws for the same `text_scale`.
 - Glyphs are drawn at 80% of their width (`GF_WIDTH` in `font/gamefont.h`), because the Bananza font is
@@ -54,6 +54,8 @@ when the action has `"argument": "$payload"`, which the build adds. `tools/actio
 - A map's bound picture (`image_bind`) goes on the map widget; Asterwake does not read it from the area.
 - A label with a background and no text becomes a `rect`; Asterwake paints no background behind an empty
   label.
+- A `rect` with no colour gets a clear one; Asterwake frames it in white otherwise.
+- A `pill` `rect` becomes a `button`; Asterwake rounds a button but not a `rect`.
 
 ## Languages
 
@@ -81,7 +83,7 @@ with the upstream's own UTF-8 reader, without changing any upstream file.
    `MAPTAP_SPAN`, with any value.
 3. Create `games/<title ID>/game.json` with `name`, `version` (`1.0.0`), `tag` (the name its releases are
    tagged with), `game_version` (the version the game shows, such as `3.2.0`), `update_number` (the number of the update
-   file, such as `v458752`), `font` (the archive's `romfs:` path), `languages`, `show_page` and
+   file, such as `v458752`), `font` (the `romfs:` path of the font or its archive), `languages`, `show_page` and
    `tap_map`, and a `lang/<code>.tsv` for each language. The reader must include `words_utf8.h` before the
    upstream reader, as the Bananza one does. Add the `tag` to the `game` options of
    [the release workflow](../.github/workflows/release.yml), and a `releases` link to the game's row in the

@@ -1,6 +1,6 @@
 """Writes the layout the way Asterwake draws it, where that differs from Banana Native."""
+from layout import TEXT_KEYS
 
-TEXT_KEYS = ("text", "bind_text", "text_map")
 CLEAR = "#00000000"
 
 

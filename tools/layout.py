@@ -37,6 +37,8 @@ def place(widget):
     if not any(k in widget for k in BOX_KEYS):
         return [text]
     box = {k: v for k, v in widget.items() if k not in TEXT_KEYS}
+    if box["type"] == "value":
+        box["type"] = "label"
     return [dict(box, text=""), text]
 
 

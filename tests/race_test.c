@@ -93,6 +93,21 @@ static void next_publication(void) { do visible(); while ((frames-1)%5); }
 #define SHOWS(key,value) do { if (strcmp(shown(key),value)) { \
     fprintf(stderr,"line %d: %s is \"%s\", not \"%s\"\n",__LINE__,key,shown(key),value); return 1; } } while (0)
 
+/* The coin counter of the game's interface, showing 17 */
+static void coin_pane(void) {
+    float width=100;
+    strcpy((char*)heap+0x30b0,"P_Base_00"); link_at(0x3018,0x3200);
+    strcpy((char*)heap+0x32b0,"N_All_00"); link_at(0x3228,0x3408);
+    link_at(0x3418,0x3200); strcpy((char*)heap+0x34b0,"T_Num_00");
+    memcpy(heap+0x3450,&width,4); heap[0x3458]=1;
+    link_at(0x35d8,4); link_at(0x35e0,0x3800); heap[0x360c]=2;
+    link_at(0x3808,'1'<<11); link_at(0x3818,'7'<<11);
+}
+/* A load plan's mailbox in which the game drew that pane again before each poll */
+static uint32_t drawn;
+static duo_bool mail32(void *ctx,uint32_t at,uint32_t *value) { *value=++drawn; return 1; }
+static duo_bool mail64(void *ctx,uint32_t at,uint64_t *value) { *value=0x3000; return 1; }
+
 int main(void) {
     module=eden_dsmod_get_module(1,DUO_ABI);
     extensions=eden_dsmod_get_extensions(1,DUO_EXT);
@@ -134,6 +149,14 @@ int main(void) {
     Driver drivers[KARTS]={{.asset="Driver_KoopaJrRacing_00"},{.asset="Driver_Koopa_00"},{.asset="Driver_Peach_00",.label="Peach"}};
     name_drivers(&names,drivers);
     assert(!strcmp(drivers[0].label,"Bowser Jr.") && !strcmp(drivers[1].label,"Bowser") && !strcmp(drivers[2].label,"Peach"));
+
+    /* With a load plan, the reader gets the panes from its mailbox */
+    coin_pane();
+    duo_services services={.mailbox=1,.load32=mail32,.load64=mail64};
+    extensions->configure(instance,&services);
+    next_publication();
+    SHOWS("coinVisible","1");
+    SHOWS("coins","17");
 
     module->destroy(instance);
     return 0;
