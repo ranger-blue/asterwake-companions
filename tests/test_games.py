@@ -1,0 +1,99 @@
+"""Every game in games/ goes through the build's changes, and stays usable by Banana Native."""
+import copy
+import re
+import runpy
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import staged
+from staged import ROOT, build, translations
+import actions
+import release
+
+SCRIPTS = ROOT / "upstream/companions/scripts"
+TITLES = sorted(path.parent.name for path in ROOT.glob("games/*/game.json"))
+SETTINGS = ("name", "version", "tag", "game_version", "update_number", "font", "languages", "show_page")
+
+
+def upstream_manifest(title):
+    """The layout as the upstream package ships it, without compiling its module."""
+    sys.path.insert(0, str(SCRIPTS))
+    try:
+        level = runpy.run_path(str(SCRIPTS / "make_companion.py"))["level"]
+        layout = runpy.run_path(str(ROOT / "upstream/companions/packages" / title / "companion.py"))["panel"]()
+    finally:
+        sys.path.remove(str(SCRIPTS))
+    for each in [layout, *layout.get("layouts", [])]:
+        level(each)
+    return layout
+
+
+def adapted(title):
+    before = upstream_manifest(title)
+    languages = translations.load(ROOT / "games" / title)
+    return before, build.adapt(copy.deepcopy(before), staged.game(title), languages)
+
+
+def pages(manifest):
+    return [page["widgets"] for layout in [manifest, *manifest.get("layouts", [])] for page in layout["pages"]]
+
+
+def banana_native_shows(widget):
+    """Banana Native publishes no map view, so both of these are missing or 0 there."""
+    need = widget.get("need_bind", "")
+    return need != actions.MOVED and not need.startswith("@map_view_")
+
+
+class GamesTest(unittest.TestCase):
+    def test_every_game_has_its_settings_and_sources(self):
+        self.assertTrue(TITLES)
+        for title in TITLES:
+            game = staged.game(title)
+            self.assertEqual([key for key in SETTINGS if key not in game], [], title)
+            release.parse(game["version"])
+            self.assertRegex(game["tag"], r"^[a-z0-9]+(-[a-z0-9]+)*$", title)
+            self.assertTrue((ROOT / "games" / title / "reader.c").is_file(), title)
+            self.assertTrue((ROOT / "upstream/companions/packages" / title / "panel.json").is_file(), title)
+        tags = [staged.game(title)["tag"] for title in TITLES]
+        self.assertEqual(sorted(tags), sorted(set(tags)))
+
+    def test_every_game_stages_with_its_fixes(self):
+        for title in TITLES:
+            with tempfile.TemporaryDirectory() as folder:
+                work = build.stage(title, Path(folder) / "build")
+                self.assertTrue((work / "packages" / title / "upstream_reader.c").is_file(), title)
+
+    def test_every_layout_takes_the_changes_of_the_build(self):
+        for title in TITLES:
+            _, after = adapted(title)
+            self.assertEqual(after["font_atlas"], "module:font-atlas", title)
+            for widgets in pages(after):
+                for widget in widgets:
+                    if widget.get("on_tap"):
+                        self.assertIn(widget["on_tap"], after["actions"], title)
+
+    def test_banana_native_reads_the_same_actions_and_buttons(self):
+        for title in TITLES:
+            before, after = adapted(title)
+            for name, action in before["actions"].items():
+                self.assertEqual({k: v for k, v in after["actions"][name].items() if k != "argument"},
+                                 {k: v for k, v in action.items() if k != "argument"}, f"{title}: {name}")
+            for old, new in zip(pages(before), pages(after), strict=True):
+                taps = [(w["on_tap"], w["rect"], w.get("payload")) for w in old if w.get("on_tap")]
+                seen = [(w["on_tap"], w["rect"], w.get("payload")) for w in new
+                        if w.get("on_tap") and banana_native_shows(w)]
+                self.assertEqual(seen, taps, title)
+                for widget in new:
+                    self.assertIn(widget.get("hide_bind", actions.MOVED), (actions.MOVED, *(
+                        w.get("hide_bind") for w in old)), title)
+
+    def test_the_release_workflow_offers_every_game(self):
+        workflow = (ROOT / ".github/workflows/release.yml").read_text()
+        options = re.search(r"game:\n.*?options: \[([^\]]*)\]", workflow, re.S)[1]
+        self.assertEqual(sorted(options.split(", ")), sorted(staged.game(title)["tag"] for title in TITLES))
+
+
+if __name__ == "__main__":
+    unittest.main()

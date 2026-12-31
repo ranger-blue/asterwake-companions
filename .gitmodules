@@ -1,0 +1,3 @@
+[submodule "upstream/companions"]
+	path = upstream/companions
+	url = https://github.com/ranger-blue/BananaNative-Companions.git

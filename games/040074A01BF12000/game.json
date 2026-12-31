@@ -1,0 +1,11 @@
+{
+  "name": "DonkeyKongBananza",
+  "version": "1.0.0",
+  "tag": "donkey-kong-bananza",
+  "game_version": "3.2.0",
+  "update_number": "v458752",
+  "font": "romfs:/Font/Font.Nin_Ounce_NVN2.bfarc.zs",
+  "languages": {"pt-BR": {"pt-BR": "USpt", "pt": "USpt"}},
+  "tap_map": "mine",
+  "show_page": {"map": ["row", "layer", "home"]}
+}

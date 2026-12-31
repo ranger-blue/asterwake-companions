@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The one the companions are built and tried with
+  NDK: "30.0.16248370"
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Sources
+        run: git submodule update --init
+      - name: Tests
+        run: python3 -B -m unittest discover -s tests -v
+
+  build:
+    name: Build
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Sources
+        run: git submodule update --init
+      - name: Every game
+        run: |
+          for game in games/*/; do
+            python3 -B tools/build.py "$(basename "$game")" --ndk "$ANDROID_HOME/ndk/$NDK"
+          done

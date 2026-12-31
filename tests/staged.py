@@ -1,0 +1,26 @@
+"""Compiles a C test beside a game's staged sources, the way the build compiles the module."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import build
+import translations
+
+
+def game(title):
+    return json.loads((ROOT / "games" / title / "game.json").read_text())
+
+
+def compile_test(folder, title, source):
+    """Returns the program made from tests/<source> and the staged package of the game."""
+    work = build.stage(title, Path(folder) / "build")
+    package = work / "packages" / title
+    build.write_tables(package, game(title), translations.load(ROOT / "games" / title))
+    program = Path(folder) / Path(source).stem
+    native = Path(folder) / "build/BananaNative/dm"
+    subprocess.run(["cc", "-Wall", "-Werror", "-I", package, "-I", native / "host/android", "-I", native / "gfx/tex",
+                    ROOT / "tests" / source, "-lm", "-o", program], check=True)
+    return program
