@@ -20,6 +20,7 @@ in the code of the two hosts; check it against the current code before relying o
 | White border around every box | A `rect` with no `color` is framed in white | `tools/drawing.py` |
 | Square where a circle or a capsule was | `pill` rounds a button or a label's own box, not a `rect` | `tools/drawing.py` makes it a `button` |
 | No coins, held items or incoming warning (Mario Kart World) | There is no list of the panes the game draws (`__ui2d_next`) | [A load plan](#load-plans) and `compat/pane_feed.h` |
+| `l` and `i` grey in small text | A glyph is shrunk by taking single texels, the first on its left edge | `font/gamefont.h` draws a thin glyph with that edge on a whole texel |
 | Black side bars | The `layouts` of other screen shapes are ignored | Not handled |
 
 Both hosts read colours as `#AARRGGBB`, draw the map with +y up and run one action per tap.

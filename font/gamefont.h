@@ -4,6 +4,7 @@
    Nothing of the font is stored in the package.
    Needs ZSTD_decompress, and GAMEFONT_MEMBER when the game packs its fonts in an archive: the font
    inside it. Without it the file the package names is the font itself. */
+#include <math.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
@@ -13,7 +14,7 @@
 
 /* The host draws a text of scale s on a line of 5*s units, and Banana Native draws it with an em of 9*s.
    The glyphs are made at 72 px, so the line height that gives the same size is 72*5/9. */
-enum { GF_WIDTH = 80, GF_EM = 72, GF_LINE = 40, GF_FIRST = 0x20, GF_LAST = 0x203a, GF_ATLAS = 1024, GF_PAD = 2 };
+enum { GF_WIDTH = 80, GF_EM = 72, GF_LINE = 40, GF_FIRST = 0x20, GF_LAST = 0x203a, GF_ATLAS = 1024, GF_PAD = 2, GF_STEM = 12, GF_FAINT = 128 };
 #define GF_HASH UINT64_C(0x2f8a1c6d94b7e053)
 
 typedef struct { uint16_t x,y,w,h; int16_t bearing_x,bearing_y; uint16_t advance; } gf_glyph;
@@ -71,6 +72,21 @@ static bool gf_wanted(int c) {
     for (size_t i=0;i<sizeof extra/sizeof *extra;i++) if (extra[i]==c) return true;
     return false;
 }
+/* The host shrinks a glyph by taking single texels, the first of them on its left edge. A glyph that
+   is one thin stem comes out grey when that edge is mostly empty, so it is drawn again with the edge
+   on a whole texel. It keeps its place in the atlas and on the line. */
+static void gf_sharpen(const stbtt_fontinfo *info,int c,float sx,float sy,uint8_t *out,int w,int h) {
+    int left=0;
+    for (int row=0;row<h;row++) if (out[(size_t)row*GF_ATLAS]>left) left=out[(size_t)row*GF_ATLAS];
+    if (w>GF_STEM || left>=GF_FAINT) return;
+    int fx0;
+    if (!stbtt_GetCodepointBox(info,c,&fx0,NULL,NULL,NULL)) return;
+    float shift=ceilf(fx0*sx)-fx0*sx;
+    int x0,y0,x1,y1;
+    stbtt_GetCodepointBitmapBoxSubpixel(info,c,sx,sy,shift,0,&x0,&y0,&x1,&y1);
+    for (int row=0;row<h;row++) memset(out+(size_t)row*GF_ATLAS,0,w);
+    stbtt_MakeCodepointBitmapSubpixel(info,out,x1-x0<w?x1-x0:w,h,GF_ATLAS,sx,sy,shift,0,c);
+}
 static bool gf_build(const uint8_t *font) {
     stbtt_fontinfo info;
     if (!stbtt_InitFont(&info,font,stbtt_GetFontOffsetForIndex(font,0))) return false;
@@ -95,7 +111,11 @@ static bool gf_build(const uint8_t *font) {
         int w=x1-x0,h=y1-y0;
         if (x+w+GF_PAD>GF_ATLAS) { x=GF_PAD; y+=row+GF_PAD; row=0; }
         if (y+h+GF_PAD>GF_ATLAS) { ok=false; break; }
-        if (w>0 && h>0) stbtt_MakeCodepointBitmap(&info,cover+(size_t)y*GF_ATLAS+x,w,h,GF_ATLAS,narrow,scale,c);
+        if (w>0 && h>0) {
+            uint8_t *out=cover+(size_t)y*GF_ATLAS+x;
+            stbtt_MakeCodepointBitmap(&info,out,w,h,GF_ATLAS,narrow,scale,c);
+            gf_sharpen(&info,c,narrow,scale,out,w,h);
+        }
         gf_glyphs[c-GF_FIRST]=(gf_glyph){x,y,w>0?w:0,h>0?h:0,x0,-y0-drop,(uint16_t)(advance*narrow+.5f)};
         x+=w+GF_PAD;
         if (h>row) row=h;

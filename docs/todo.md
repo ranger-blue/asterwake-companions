@@ -16,3 +16,6 @@ What the conversions leave out, and why.
 - [ ] **Other languages.** The companions are in English and Brazilian Portuguese. The font code draws the
   letters of Western European languages only, so Japanese, Korean, Chinese, Thai, Russian and Polish need
   more glyphs first.
+- [ ] **Even spacing of small text.** Asterwake cuts off the fraction of each letter's position and width, and
+  takes single texels to shrink it, so the gaps in a small name differ. Drawing it right is up to the host;
+  sizing the glyphs so that the sums come out whole would change every letter, and only reduce it.
