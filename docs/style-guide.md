@@ -40,12 +40,13 @@ when the action has `"argument": "$payload"`, which the build adds. `tools/actio
 `compat/pages.h` stand in for them:
 
 - A button that resets the view has a twin over it, shown only while the map was moved
-  (`aw_moved`), which runs a `view_reset` action. That map is the one named under `tap_map`.
-- A map whose action expects the tapped point (`map_payload`) is named in `game.json` under `tap_map`. It
-  gets a tap area that only Asterwake shows, and `compat/maptap.h` turns the tapped point into the payload
-  Banana Native sends. The reader says how many world units the map picture shows (`MAPTAP_SPAN`).
-- An action that leads to a page is listed in `game.json` under `show_page`. The build fails when that list
-  differs from the upstream layout.
+  (`aw_moved`), which runs a `view_reset` action. That map is the one whose action expects the tapped point.
+- A map whose action expects the tapped point (`map_payload`) gets a tap area that only Asterwake shows, and
+  `compat/maptap.h` turns the tapped point into the payload Banana Native sends. The module reads one such map.
+  The game says in `map_span` how many world units its map picture shows.
+- An action that leads to a page (`show_page`) raises that page.
+
+The build reads both from the upstream layout, so a game does not list them.
 
 ## Drawing
 
@@ -66,8 +67,8 @@ when the action has `"argument": "$payload"`, which the build adds. `tools/actio
 - Use the game's official terms; look them up in its messages.
 - Keep button labels short enough for the shared size: `check_fit.py` measures every language. Keep other texts
   about as long as the English ones, or they shrink.
-- A new language is one more `.tsv` file and its entry in `game.json` under `languages`, which maps each
-  `DM_LANG` code to the game's message files. Its letters must be in the font atlas (see Font).
+- A new language is one more `.tsv` file and its entry in `MESSAGES` (`tools/translations.py`), which maps
+  each `DM_LANG` code to the game's message files. Its letters must be in the font atlas (see Font).
 
 The upstream glossary drops every letter outside ASCII. `compat/words_utf8.h` replaces it at compile time
 with the upstream's own UTF-8 reader, without changing any upstream file.
@@ -76,18 +77,14 @@ with the upstream's own UTF-8 reader, without changing any upstream file.
 
 1. Check that the upstream package has a native reader for the game and note the exact game version it
    needs.
-2. Create `games/<title ID>/reader.c`, using
-   [the Bananza one](../games/040074A01BF12000/reader.c) as the model. When the game packs its fonts in an
-   archive, set `GAMEFONT_MEMBER` to the font inside it; leave it out when the font is a file of its own.
-   The reader must use zstd (`ZSTD_decompress`). A layout with no map that takes taps still defines
-   `MAPTAP_SPAN`, with any value.
-3. Create `games/<title ID>/game.json` with `name`, `version` (`1.0.0`), `tag` (the name its releases are
-   tagged with), `game_version` (the version the game shows, such as `3.2.0`), `update_number` (the number of the update
-   file, such as `v458752`), `font` (the `romfs:` path of the font or its archive), `languages`, `show_page` and
-   `tap_map`, and a `lang/<code>.tsv` for each language. The reader must include `words_utf8.h` before the
-   upstream reader, as the Bananza one does. Add the `tag` to the `game` options of
-   [the release workflow](../.github/workflows/release.yml), and a `releases` link to the game's row in the
-   [games table](../README.md#games).
+2. Create `games/<title ID>/game.json` with `name`, `version` (`1.0.0`), `tag` (the name its releases are
+   tagged with), `game_version` (the version the game shows, such as `3.2.0`), `update_number` (the number of the
+   update file, such as `v458752`) and `font` (the `romfs:` path of the font or its archive). Add `font_member`
+   (the font inside the archive) when the game packs its fonts in one, and `map_span` when a map takes taps.
+3. Write a `lang/<code>.tsv` for each language, and run `python3 tools/texts.py <title ID>`, which lists the
+   strings of the upstream reader in `upstream_texts.txt`: the texts to translate are among them. Add the `tag`
+   to the `game` options of [the release workflow](../.github/workflows/release.yml), and a `releases` link to
+   the game's row in the [games table](../README.md#games).
 4. Check that the upstream reader has the entry points `eden_dsmod_get_module` and
    `eden_dsmod_get_extensions` and publishes through `integer`, `number` and `string`. Anything published
    another way is not kept between frames.

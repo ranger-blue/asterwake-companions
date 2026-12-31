@@ -4,6 +4,8 @@ Banana Native centres a text in its box. Asterwake starts it at the box's left e
 around that edge when asked to. So a centred text becomes its own widget, anchored in the middle of
 the box with no width, which both apps draw in the same place. The box keeps its background and taps."""
 
+import walk
+
 TEXT_TYPES = ("label", "button", "value")
 TEXT_KEYS = ("text", "bind_text", "text_map", "bind", "suffix")
 BOX_KEYS = ("bg", "pill", "on_tap", "payload")
@@ -44,7 +46,6 @@ def place(widget):
 
 def apply(manifest):
     """Rewrites every page of the manifest and of its other screen shapes, in place."""
-    for layout in [manifest, *manifest.get("layouts", [])]:
-        for page in layout.get("pages", []):
-            page["widgets"] = [new for old in page["widgets"] for new in place(old)]
+    for page in walk.pages(manifest):
+        page["widgets"] = [new for old in page["widgets"] for new in place(old)]
     return manifest

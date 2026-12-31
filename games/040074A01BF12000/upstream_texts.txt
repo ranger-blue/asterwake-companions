@@ -1,0 +1,224 @@
+  x3
+%.*s
+%.0f %s you
+%.0f away
+%.24sLevelStage
+%d / %d
+%d / %d bananas
+%d / %d fossils
+%d left   %d / %d
+%s
+%s%d
+%s%s
+%s.%s%s%s
+%s.ss__%s.bgyml
+%s/0/progress.sav
+%sBrowsing
+%s_%s
+%sx%d
+%sy%d
+%u chips   %llu gold
+After the story
+All found here!
+All names
+Area %d of %d   
+At your height
+B
+Back in the layer
+Bananamond
+BananamondChip
+BananamondInfoList
+BananamondInfoList.alsarc.zs
+BananamondList
+BananamondNum
+Bananas
+Banandium Chip
+Banandium Gem
+Banandium Gem x3
+Bananza map
+Battle
+Buy a hint
+Challenge Course, %d left
+ChallengeCourseList
+CheckPoint
+CheckPointList
+Chip
+Chip Exchange
+Chips + chests
+DKIsland
+DKIsland.
+DM_SAVE
+Depth
+Develop.
+DoorChallengeCourse
+Empty
+Everything
+Floor
+FloorNum
+Fossil
+FossilList
+FossilList.alsarc.zs
+Fossils
+Found
+From the last save
+G
+Getaway
+Glossary/ChallengeCourse.msbt
+Glossary/Level.msbt
+Glossary/LevelMsg/Develop/%s/Bananamond.msbt
+Glossary/LevelMsg/Develop/%s/Location.msbt
+Go down
+Go up
+Guid
+Here
+Hint
+Hints only
+Id
+IdList
+Index
+InfoType
+IsBroken
+IsDummy
+IsGet
+IsOpenAfterClear
+IsOpenHint
+IslandLevelStage
+Label
+Layout/MapIcon_L.Nin_Ounce_NVN2.blarc.zs
+LevelInfo
+LevelInfo.alsarc.zs
+LevelStage
+Level_Name_%s
+Links
+Mals/USen.Product.300.sarc.zs
+Map
+Map pin
+MapColor
+No fossils
+No saved game yet
+Nothing listed here
+Npc2VoxelMyHouse
+Npc2VoxelShop
+ObjId
+ObjectList
+Pick a target
+R
+Rare
+Rare fossil
+RareSuper
+Remembered spot
+Rest and change outfits
+Rotate
+SARC
+SL %d   
+Shop
+Show: %s
+Special stage
+Stage
+StageData/%s.alsarc.zs
+Stuff shop
+Style shop
+StyleIcon_00
+Super rare fossil
+Surface view
+Tap a marker
+Translate
+Treasure chest
+TreasureBoxManualPlacement
+Tunnel view
+Tutorial
+Undiscovered banana
+UnitConfigName
+Versus
+Voxel/Const/%sScenario01/%s/Info.bin
+Voxel/Const/%sScenario01/%s/vbody.bin
+Voxel/Const/%sScenario01/%s/vhead.bin
+VoxelField
+Warp point
+Warp point, not reached
+X
+Y
+YB
+Z
+abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_
+above
+arrow
+away
+bananas
+below
+canMore
+canNext
+canPrev
+center
+cut
+down
+drop
+e25c90c1c136638885659fd55bf8a03b
+floors
+fossils
+frame
+goal
+has
+height
+hints
+home
+item%d
+itemat%d
+itemicon%d
+itemon
+kong
+laybar%d
+laybone%d
+layer
+layer%d
+layon
+laysum%d
+live
+loose
+mark
+module:arrow-
+module:arrow-%d
+module:bar-
+module:bar-%d
+module:blank
+module:fossil
+module:frame-
+module:frame-0-%06x
+module:frame-1-%06x
+module:frame-2-%06x
+module:here
+module:kong
+module:land-
+module:land-%d
+module:mark-
+module:mark-%d
+module:sites
+module:slab
+more
+mx
+my
+name1
+name2
+next
+note
+pageno
+pinned
+prev
+purse
+range
+rb
+ring
+rock
+row
+sheet
+show
+site
+spoilers
+status
+target
+terrain
+title
+trail
+up
+worldBananas
+worldFossils

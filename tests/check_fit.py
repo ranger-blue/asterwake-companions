@@ -8,6 +8,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import translations
+import walk
 
 
 def main(archive, dump):
@@ -18,7 +19,7 @@ def main(archive, dump):
     languages = translations.load(ROOT / "games" / title)
     english = translations.labels(languages)
     wide, checked = [], 0
-    for index, shape in enumerate([manifest, *manifest.get("layouts", [])]):
+    for index, shape in enumerate(walk.layouts(manifest)):
         for page in shape.get("pages", []):
             boxes = [w for w in page["widgets"] if "on_tap" in w]
             for text in page["widgets"]:

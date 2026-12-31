@@ -1,20 +1,23 @@
 """Every game in games/ goes through the build's changes, and stays usable by Banana Native."""
 import copy
+import json
 import re
 import runpy
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 import staged
 from staged import ROOT, build, translations
 import actions
 import release
+import texts
 
 SCRIPTS = ROOT / "upstream/companions/scripts"
 TITLES = sorted(path.parent.name for path in ROOT.glob("games/*/game.json"))
-SETTINGS = ("name", "version", "tag", "game_version", "update_number", "font", "languages", "show_page")
+SETTINGS = ("name", "version", "tag", "game_version", "update_number", "font")
 
 
 def upstream_manifest(title):
@@ -54,7 +57,7 @@ class GamesTest(unittest.TestCase):
             self.assertEqual([key for key in SETTINGS if key not in game], [], title)
             release.parse(game["version"])
             self.assertRegex(game["tag"], r"^[a-z0-9]+(-[a-z0-9]+)*$", title)
-            self.assertTrue((ROOT / "games" / title / "reader.c").is_file(), title)
+            self.assertTrue((ROOT / "games" / title / "lang").is_dir(), title)
             self.assertTrue((ROOT / "upstream/companions/packages" / title / "panel.json").is_file(), title)
         tags = [staged.game(title)["tag"] for title in TITLES]
         self.assertEqual(sorted(tags), sorted(set(tags)))
@@ -88,6 +91,30 @@ class GamesTest(unittest.TestCase):
                 for widget in new:
                     self.assertIn(widget.get("hide_bind", actions.MOVED), (actions.MOVED, *(
                         w.get("hide_bind") for w in old)), title)
+
+    def test_every_package_carries_the_licences_of_its_code(self):
+        notices = {"LICENSE.txt": ROOT / "LICENSE",
+                   "LICENSE-banana-native.txt": ROOT / "third_party/banana-native/LICENSE"}
+        for title in TITLES:
+            with tempfile.TemporaryDirectory() as folder:
+                source, target = Path(folder) / "upstream.zip", Path(folder) / "package.zip"
+                with zipfile.ZipFile(source, "x") as archive:
+                    archive.writestr("package.json", "{}")
+                    archive.writestr("dualscreen/manifest.json", json.dumps(upstream_manifest(title)))
+                languages = translations.load(ROOT / "games" / title)
+                build.rewrite(source, target, staged.game(title), languages)
+                with zipfile.ZipFile(target) as package:
+                    for name, path in notices.items():
+                        self.assertIn(name, package.namelist(), title)
+                        self.assertEqual(package.read(name), path.read_bytes(), f"{title}: {name}")
+
+    def test_the_strings_of_the_upstream_readers_are_the_listed_ones(self):
+        """A string the original gained may be a text to translate: see lang/, then run tools/texts.py."""
+        for title in TITLES:
+            listed = texts.listing(title).read_text(encoding="utf-8").splitlines()
+            found = texts.literals(title)
+            self.assertEqual((sorted(set(found) - set(listed)), sorted(set(listed) - set(found))), ([], []),
+                             f"{title}: (new, gone)")
 
     def test_the_release_workflow_offers_every_game(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text()

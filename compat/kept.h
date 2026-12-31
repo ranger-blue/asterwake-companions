@@ -38,7 +38,8 @@ static void republish(const duo_host *h) {
         else h->string(h->ctx,k->key,k->text);
     }
 }
-static void publish_kept(void *instance,const duo_host *h,void (*read)(void *,const duo_host *)) {
+/* Runs one of the reader's calls with a host that remembers what it publishes */
+static void keep_from(void *instance,const duo_host *h,void (*read)(void *,const duo_host *)) {
     duo_host keeper=*h;
     keeper.integer=keep_integer;
     keeper.number=keep_number;
@@ -46,5 +47,8 @@ static void publish_kept(void *instance,const duo_host *h,void (*read)(void *,co
     int was_full=kept_full;
     read(instance,&keeper);
     if (kept_full && !was_full && h->log) h->log(h->ctx,1,"companion: too many values to keep");
+}
+static void publish_kept(void *instance,const duo_host *h,void (*read)(void *,const duo_host *)) {
+    keep_from(instance,h,read);
     republish(h);
 }
