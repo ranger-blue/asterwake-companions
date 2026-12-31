@@ -3,6 +3,7 @@
 Each game has its own releases, tagged `<tag>-v<version>`, with the `tag` of its `game.json`, such as
 `donkey-kong-bananza-v1.0.0`. A release holds the `.dsmod.zip` and its `SHA256SUMS`. The `releases` link of a
 game in the [games table](../README.md#games) lists its releases, newest first.
+The release GitHub marks as **Latest** is the last one published, of whichever game.
 
 ## Making a release
 

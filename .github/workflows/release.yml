@@ -129,5 +129,5 @@ jobs:
           checksum=$(cut -d' ' -f1 "$RUNNER_TEMP/out/SHA256SUMS")
           python3 -B tools/release.py notes "$TITLE" "$VERSION" "$NAME" "$archive" "$checksum" > "$RUNNER_TEMP/notes.md"
           url=$(gh release create "$TAG" "$RUNNER_TEMP"/out/* --target "$(git rev-parse HEAD)" \
-              --title "$NAME $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest=false)
+              --title "$NAME $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest)
           echo "Released [$NAME $VERSION]($url)" >> "$GITHUB_STEP_SUMMARY"
