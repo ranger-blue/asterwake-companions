@@ -13,7 +13,7 @@ The measurements come from Donkey Kong Bananza on the Ayaneo Pocket DS; check th
   much wider than Android's, for which the layouts were made. This value is shared by all games: a game
   with a narrower or wider font may need it to become a per-game setting.
 - Capitals sit in the vertical middle of the line.
-- Atlas characters: ASCII, Latin-1, curly quotes, dashes, bullet, ellipsis and `›`. Text in another script
+- Atlas characters: ASCII, Latin-1, curly quotes, dashes, bullet, ellipsis, `‹` and `›`. Text in another script
   needs its range added to `gf_wanted`.
 
 ## Sizes
@@ -71,7 +71,8 @@ The build reads both from the upstream layout, so a game does not list them.
   each `DM_LANG` code to the game's message files. Its letters must be in the font atlas (see Font).
 
 The upstream glossary drops every letter outside ASCII. `compat/words_utf8.h` replaces it at compile time
-with the upstream's own UTF-8 reader, without changing any upstream file.
+with the upstream's own UTF-8 reader, without changing any upstream file. Only a translated game takes it: in
+English the messages are read as the original reads them.
 
 ## Adding a game
 
@@ -81,7 +82,8 @@ with the upstream's own UTF-8 reader, without changing any upstream file.
    tagged with), `game_version` (the version the game shows, such as `3.2.0`), `update_number` (the number of the
    update file, such as `v458752`) and `font` (the `romfs:` path of the font or its archive). Add `font_member`
    (the font inside the archive) when the game packs its fonts in one, and `map_span` when a map takes taps.
-3. Write a `lang/<code>.tsv` for each language, and run `python3 tools/texts.py <title ID>`, which lists the
+3. Write a `lang/<code>.tsv` for each language the game has and we translate (a game in none of them has no
+   `lang/` and keeps the texts of its layout), and run `python3 tools/texts.py <title ID>`, which lists the
    strings of the upstream reader in `upstream_texts.txt`: the texts to translate are among them. Add the `tag`
    to the `game` options of [the release workflow](../.github/workflows/release.yml), and a `releases` link to
    the game's row in the [games table](../README.md#games).

@@ -35,7 +35,7 @@ def stage(title, build=BUILD):
     reader = reader_name(package)
     (package / reader).rename(package / "upstream_reader.c")
     settings = json.loads((game / "game.json").read_text())
-    (package / reader).write_text(wrapper.source(settings))
+    (package / reader).write_text(wrapper.source(settings, bool(translations.load(game))))
     for folder in ("compat", "font", "third_party"):
         for header in (ROOT / folder).glob("*.h"):
             shutil.copy(header, package)
