@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "tag": "mario-kart-world",
   "game_version": "1.9.0",
-  "update_number": "",
+  "update_number": "v983040",
   "font": "romfs:/Font/nintendoP_RodinNTLG-EB.bfotf.zs",
   "languages": {"pt-BR": {"pt-BR": "USpt", "pt": "USpt"}},
   "show_page": {"map": ["follow"]}

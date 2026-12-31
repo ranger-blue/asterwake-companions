@@ -50,7 +50,7 @@ Asterwake companions makes the packages of
 | Device | Ayaneo Pocket DS, lower screen |
 | App | Asterwake 2.0.5 |
 | Game | Donkey Kong Bananza (`040074A01BF12000`), version 458752 |
-| Game | Mario Kart World (`0400C3F00006E000`), version 1.9.0 |
+| Game | Mario Kart World (`0400C3F00006E000`), version 983040 |
 
 NFR3 is a design goal: the packages have not been run in Banana Native.
 
