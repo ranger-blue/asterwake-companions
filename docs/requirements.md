@@ -29,6 +29,8 @@ Asterwake companions makes the packages of
 | FR17 | Each game has its own releases. The version follows the last release by one step, starting at 1.0.0. |
 | FR18 | A release is published only after the owner approves it, with a checksum and a build attestation, and is never overwritten. |
 | FR19 | The package carries the licences of its code. |
+| FR20 | In Mario Kart World, the board shows the course map with the racers, the position, the lap times and the gaps. |
+| FR21 | In Mario Kart World, the board shows the coins, the held and reserve items and the incoming item warning. |
 
 ## Non-functional requirements
 
@@ -48,6 +50,7 @@ Asterwake companions makes the packages of
 | Device | Ayaneo Pocket DS, lower screen |
 | App | Asterwake 2.0.5 |
 | Game | Donkey Kong Bananza (`040074A01BF12000`), version 458752 |
+| Game | Mario Kart World (`0400C3F00006E000`), version 983040 |
 
 NFR3 is a design goal: the packages have not been run in Banana Native.
 
@@ -57,18 +60,22 @@ NFR3 is a design goal: the packages have not been run in Banana Native.
   two taps. Choosing a banana or a layer keeps the map's pan and zoom.
 - What "Mark here" notes is lost when the game closes.
 - "After the story" is what the game's list says about a banana; it stays once the story is finished.
+- Mario Kart World's coins, items and warning need the 1.9.0 build named in its `load_plan.json`.
 - Asterwake ignores the layouts for other screen shapes, so the lower screen has black side bars.
 
 ## Threat model
 
 A package carries native code that runs inside Asterwake, with the app's permissions. The module reads
-the game's memory and the game's font archive.
+the game's memory and the game's font archive. A package with a [load plan](host-differences.md#load-plans)
+also patches the running game's code.
 
 | STRIDE | Abuse case | Control |
 |---|---|---|
 | Spoofing | A package from someone else uses the same name. | Build from source, or take packages only from a source you trust. |
 | Tampering | The module inside an archive is replaced. | Asterwake checks the module against the `sha256` in `package.json`. This does not protect against an archive whose hash was rewritten too. |
 | Tampering | An upstream update brings unwanted code. | Review the submodule diff, and the diff of the copied files, before building. |
+| Tampering | A load plan patches the game with code that does harm. | The plan is built from `pane_feed.s`, short enough to review. Asterwake applies it only to the build it names, with the expected instruction in place, and refuses system instructions and supervisor calls. |
+| Denial of service | A load plan breaks the running game. | The code keeps the registers, flags and stack it uses, and writes only inside the mailbox. It has no automated test on the computer. |
 | Repudiation | A build cannot be traced to its sources. | The submodule pins the companions' commit; `third_party/banana-native/README.md` names the other one. |
 | Information disclosure | Game files end up in the repository or in a package. | NFR4; `build/` and `dist/` are ignored by Git. |
 | Denial of service | A malformed font archive crashes the module. | The archive offsets and sizes are bounds-checked in `font/gamefont.h`. `stb_truetype` does not check offsets inside the font, so the font must come from the user's own game. Neither has an automated test. |

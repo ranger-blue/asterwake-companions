@@ -5,15 +5,15 @@ The measurements come from Donkey Kong Bananza on the Ayaneo Pocket DS; check th
 
 ## Font
 
-- Use the running game's own font. The package only names the archive (`font` in `game.json`); nothing
-  of the font is copied.
+- Use the running game's own font. The package only names its file or archive (`font` in `game.json`);
+  nothing of the font is copied.
 - Glyphs are rasterized at an em of 72 px on a line of 40 units, which gives the size Banana Native
   draws for the same `text_scale`.
 - Glyphs are drawn at 80% of their width (`GF_WIDTH` in `font/gamefont.h`), because the Bananza font is
   much wider than Android's, for which the layouts were made. This value is shared by all games: a game
   with a narrower or wider font may need it to become a per-game setting.
 - Capitals sit in the vertical middle of the line.
-- Atlas characters: ASCII, Latin-1, curly quotes, dashes, bullet and ellipsis. Text in another script
+- Atlas characters: ASCII, Latin-1, curly quotes, dashes, bullet, ellipsis and `›`. Text in another script
   needs its range added to `gf_wanted`.
 
 ## Sizes
@@ -54,6 +54,8 @@ when the action has `"argument": "$payload"`, which the build adds. `tools/actio
 - A map's bound picture (`image_bind`) goes on the map widget; Asterwake does not read it from the area.
 - A label with a background and no text becomes a `rect`; Asterwake paints no background behind an empty
   label.
+- A `rect` with no colour gets a clear one; Asterwake frames it in white otherwise.
+- A `pill` `rect` becomes a `button`; Asterwake rounds a button but not a `rect`.
 
 ## Languages
 
@@ -75,11 +77,13 @@ with the upstream's own UTF-8 reader, without changing any upstream file.
 1. Check that the upstream package has a native reader for the game and note the exact game version it
    needs.
 2. Create `games/<title ID>/reader.c`, using
-   [the Bananza one](../games/040074A01BF12000/reader.c) as the model. Set `GAMEFONT_MEMBER` to the font
-   inside the game's font archive. The reader must use zstd (`ZSTD_decompress`).
+   [the Bananza one](../games/040074A01BF12000/reader.c) as the model. When the game packs its fonts in an
+   archive, set `GAMEFONT_MEMBER` to the font inside it; leave it out when the font is a file of its own.
+   The reader must use zstd (`ZSTD_decompress`). A layout with no map that takes taps still defines
+   `MAPTAP_SPAN`, with any value.
 3. Create `games/<title ID>/game.json` with `name`, `version` (`1.0.0`), `tag` (the name its releases are
    tagged with), `game_version` (the version the game shows, such as `3.2.0`), `update_number` (the number of the update
-   file, such as `v458752`), `font` (the archive's `romfs:` path), `languages`, `show_page` and
+   file, such as `v458752`), `font` (the `romfs:` path of the font or its archive), `languages`, `show_page` and
    `tap_map`, and a `lang/<code>.tsv` for each language. The reader must include `words_utf8.h` before the
    upstream reader, as the Bananza one does. Add the `tag` to the `game` options of
    [the release workflow](../.github/workflows/release.yml), and a `releases` link to the game's row in the
@@ -93,5 +97,5 @@ with the upstream's own UTF-8 reader, without changing any upstream file.
    upstream screenshots: no flicker, texts inside their boxes, buttons of one size.
 7. Give each test build its own number: `tools/build.py <title ID> --ndk <dir> --version 1.0.1`.
 
-The font code expects a zstd-compressed SARC archive with an OpenType CFF font, obfuscated as in Bananza.
-Another game may store its font differently; then `font/gamefont.h` has to learn that format.
+The font code expects a zstd-compressed OpenType CFF font, obfuscated as in Bananza, by itself or inside a
+SARC archive. Another game may store its font differently; then `font/gamefont.h` has to learn that format.

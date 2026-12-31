@@ -83,9 +83,10 @@ def plan(tag, kind):
 
 def notes(title, version, name, archive, checksum):
     game = settings(title)
+    update = f', update number {game["update_number"]}' if game["update_number"] else ""
     return f"""{name} companion {version} for [Asterwake](https://github.com/Link-248/asterwake).
 
-Needs the game in version {game["game_version"]}, update number {game["update_number"]} (`{title}`).
+Needs the game in version {game["game_version"]}{update} (`{title}`).
 
 1. Download `{archive}` and copy it to the device.
 2. In Asterwake, open **Settings → Appearance → Companion → Import companion package…** and choose it.

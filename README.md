@@ -18,6 +18,7 @@ The games marked ☐ in the table below are waiting. People and agents are welco
 | [Adding a game](docs/style-guide.md#adding-a-game) | the steps, and the visual rules every companion follows |
 | [Host differences](docs/host-differences.md) | what behaves differently from Banana Native, and how to handle it |
 | [Game files](docs/game-files.md) | the game's font, messages, languages and lists |
+| [To do](docs/todo.md) | what a conversion leaves out, and why |
 | [Testing](docs/testing.md) | how to try a companion on a device and read the log |
 | [Releasing](docs/releasing.md) | how a game gets a release and its version number |
 | [Requirements](docs/requirements.md) | what a companion has to do, and the known limitations |
@@ -39,10 +40,10 @@ The conversion to Asterwake is in progress.
 | Package | Runs on Asterwake | Game version | Update number | Features |
 | --- | :---: | --- | --- | --- |
 | [Donkey Kong Bananza](games/040074A01BF12000/) · [releases](https://github.com/ranger-blue/asterwake-companions/releases?q=donkey-kong-bananza) | ☑ | 3.2.0 | v458752 | Terrain and tunnel map, directions to missing bananas and fossils, banana list and layer progress. In English and Brazilian Portuguese |
+| [Mario Kart World](games/0400C3F00006E000/) · [releases](https://github.com/ranger-blue/asterwake-companions/releases?q=mario-kart-world) | ☑ | 1.9.0 | v983040 | Course map with live rivals, position, lap times, gaps, coins, held items and the incoming item warning. In English and Brazilian Portuguese |
 | [Super Mario Bros. Wonder](https://git.eden-emu.dev/Wick3dPhant0m/BananaNative-Companions/src/branch/main/packages/040015100B514001/) | ☐ | 1.2.1 | — | Course cards, saved clears, a map to every 10-flower coin, Wonder Seed targets and the badges you have |
 | [Splatoon Raiders](https://git.eden-emu.dev/Wick3dPhant0m/BananaNative-Companions/src/branch/main/packages/0400380020056000/) | ☐ | — | v65536 | Raid guide with enemy tactics, a suggested next raid, workshop plans ranked by what you own and a material shelf |
 | [Pokémon Pokopia](https://git.eden-emu.dev/Wick3dPhant0m/BananaNative-Companions/src/branch/main/packages/0400A3A01EE4C000/) | ☐ | 3.0.0 | — | Resident map, bag and box search, recipes, habitats you can build now, plans and the daily list |
-| [Mario Kart World](https://git.eden-emu.dev/Wick3dPhant0m/BananaNative-Companions/src/branch/main/packages/0400C3F00006E000/) | ☐ | 1.9.0 | — | Course map with live rivals, lap times, gaps, items and Knockout Tour cut lines |
 | [Mario Kart 8 Deluxe](https://git.eden-emu.dev/Wick3dPhant0m/BananaNative-Companions/src/branch/main/packages/0400152000022000/) | ☐ | 4.0.1 | — | Course map with live rivals, lap times, gaps, items and cup points, plus your trophies, Time Trials and kart parts |
 | [Super Mario Odyssey](https://git.eden-emu.dev/Wick3dPhant0m/BananaNative-Companions/src/branch/main/packages/0400000000010000/) | ☐ | 1.4.1 | — | Every Moon on the kingdom maps, Moons and regional coins you have, and what Crazy Cap still sells |
 
@@ -81,8 +82,8 @@ The tests need a C compiler. They run the whole module on the computer, with mad
 that behaves like Asterwake, and check every folder in `games/`. Every pull request runs them and builds
 every game.
 
-`tests/font_dump.c` runs the font code on a font archive taken from your own copy of the game.
-`tests/check_fit.py` then measures every fixed button label against its button:
+`tests/font_dump.c` runs the font code on a font file taken from your own copy of the game; for a font
+packed in an archive, build it with the reader's `-DGAMEFONT_MEMBER`. `tests/check_fit.py` then measures every fixed button label against its button:
 
 ```sh
 python3 tests/check_fit.py dist/<archive>.dsmod.zip <glyphs written by font_dump>
@@ -92,7 +93,7 @@ python3 tests/check_fit.py dist/<archive>.dsmod.zip <glyphs written by font_dump
 
 | Path | What it holds |
 |---|---|
-| `games/<title ID>/` | one `reader.c` that wraps the original reader, and `game.json` |
+| `games/<title ID>/` | one `reader.c` that wraps the original reader, `game.json` and, when the game's code has to be patched, a [load plan](docs/host-differences.md#load-plans) |
 | `games/<title ID>/lang/` | the translations |
 | `compat/` | what Asterwake needs from a module written for Banana Native |
 | `font/` | the running game's own font, drawn on the device |

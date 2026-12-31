@@ -6,12 +6,14 @@
 #include "i18n.h"
 #include "pages.h"
 #include "maptap.h"
+#include "pane_feed.h"
 
 static const duo_module *aw_base;
 static const duo_extensions *aw_base_ext;
 
 static void *aw_create(const duo_host *h,const char *config) {
     kept_reset();
+    pane_feed_reset();
     i18n_start(h);
     return aw_base->create(i18n_host(h),config);
 }
@@ -19,7 +21,8 @@ static void aw_sample(void *instance,const duo_host *h) {
     const duo_host *translating=i18n_host(h);
     maptap_read(h);
     pages_step();
-    publish_kept(instance,translating,aw_base->sample);
+    duo_host fed=pane_feed_host(translating);
+    publish_kept(instance,&fed,aw_base->sample);
     i18n_labels(translating);
     pages_publish(translating);
     maptap_publish(translating);
@@ -34,6 +37,7 @@ static void aw_tick(void *instance,const duo_host *h) {
     maptap_publish(translating);
 }
 static void aw_configure(void *instance,const duo_services *services) {
+    pane_feed_configure(services);
     if (aw_base_ext->configure) aw_base_ext->configure(instance,services);
 }
 static duo_bool aw_action(void *instance,const char *name,int64_t arg) {

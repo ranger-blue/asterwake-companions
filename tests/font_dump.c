@@ -1,5 +1,5 @@
-/* Runs the module's font code on a real font archive: font_dump <archive> <glyphs> <atlas> */
-#define GAMEFONT_MEMBER "scft/VDL-GigaG-ExtraBold.bfotf"
+/* Runs the module's font code on the file a game.json names: font_dump <file> <glyphs> <atlas>
+   For a font packed in an archive, build it with the reader's -DGAMEFONT_MEMBER. */
 #define STB_TRUETYPE_IMPLEMENTATION
 #include <assert.h>
 #include <stdio.h>

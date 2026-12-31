@@ -4,8 +4,8 @@ Banana Native centres a text in its box. Asterwake starts it at the box's left e
 around that edge when asked to. So a centred text becomes its own widget, anchored in the middle of
 the box with no width, which both apps draw in the same place. The box keeps its background and taps."""
 
-TEXT_TYPES = ("label", "button")
-TEXT_KEYS = ("text", "bind_text", "text_map", "suffix")
+TEXT_TYPES = ("label", "button", "value")
+TEXT_KEYS = ("text", "bind_text", "text_map", "bind", "suffix")
 BOX_KEYS = ("bg", "pill", "on_tap", "payload")
 
 
@@ -16,7 +16,7 @@ def whole(value):
 
 def place(widget):
     """The widgets that replace one widget."""
-    has_text = any(widget.get(k) for k in ("text", "bind_text", "text_map"))
+    has_text = any(widget.get(k) for k in ("text", "bind_text", "text_map", "bind"))
     if widget.get("type") not in TEXT_TYPES or not has_text:
         return [widget]
     x, y, w, h = widget["rect"]
@@ -37,6 +37,8 @@ def place(widget):
     if not any(k in widget for k in BOX_KEYS):
         return [text]
     box = {k: v for k, v in widget.items() if k not in TEXT_KEYS}
+    if box["type"] == "value":
+        box["type"] = "label"
     return [dict(box, text=""), text]
 
 

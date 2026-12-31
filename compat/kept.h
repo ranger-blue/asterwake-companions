@@ -45,6 +45,6 @@ static void publish_kept(void *instance,const duo_host *h,void (*read)(void *,co
     keeper.string=keep_string;
     int was_full=kept_full;
     read(instance,&keeper);
-    if (kept_full && !was_full && h->log) h->log(h->ctx,1,"Bananza map: too many values to keep");
+    if (kept_full && !was_full && h->log) h->log(h->ctx,1,"companion: too many values to keep");
     republish(h);
 }
